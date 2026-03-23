@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "502445806419",
+    "project_id": "healthconnect-d9b7c",
+    "storage_bucket": "healthconnect-d9b7c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:502445806419:android:8e1314f6e156bc7e6007a6",
+        "android_client_info": {
+          "package_name": "com.example.healthedconnectapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDaIIIERV5jYenliEnP14lLTJ3QxBe3GGg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
