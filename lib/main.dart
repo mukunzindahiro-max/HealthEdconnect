@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -5,13 +6,17 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'firebase_options.dart';
 import 'presentation/screens/splash_screen.dart';
 
+const String _webClientId =
+    '502445806419-s3u51jti8re0uo99gbbga83ndl8d49tn.apps.googleusercontent.com';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await GoogleSignIn.instance.initialize(
-    serverClientId: '502445806419-s3u51jti8re0uo99gbbga83ndl8d49tn.apps.googleusercontent.com',
+    clientId: kIsWeb ? _webClientId : null,
+    // serverClientId: _webClientId,
   );
   runApp(const ProviderScope(child: HealthEdConnectApp()));
 }
