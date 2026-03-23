@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import 'email_verification_screen.dart';
+import 'home_screen.dart';
 
 enum UserType { patient, provider }
 
@@ -22,6 +23,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   UserType _selectedUserType = UserType.patient;
   String? _selectedSpecialization;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
 
   final List<String> _specializations = [
     'General Practitioner',
@@ -106,6 +108,26 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     }
   }
 
+  Future<void> _handleGoogleSignUp() async {
+    setState(() => _isGoogleLoading = true);
+
+    final repo = ref.read(authRepositoryProvider);
+    final result = await repo.signInWithGoogle();
+
+    if (!mounted) return;
+    setState(() => _isGoogleLoading = false);
+
+    if (result['success'] == true) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        (_) => false,
+      );
+    } else if (result['message'] != null && result['message'] != 'Google sign-in cancelled') {
+      _showError(result['message']);
+    }
+  }
+
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red.shade600),
@@ -125,35 +147,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(
-                  Icons.arrow_back_ios,
-                  color: Color(0xFF4A55A2),
-                  size: 22,
-                ),
+                child: const Icon(Icons.arrow_back_ios, color: Color(0xFF4A55A2), size: 22),
               ),
               const SizedBox(height: 30),
               const Center(
                 child: Text(
                   'Create Account',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Colors.black),
                 ),
               ),
               const SizedBox(height: 28),
-              _buildTextField(
-                controller: _nameController,
-                hint: 'Full Name',
-                inputType: TextInputType.name,
-              ),
+              _buildTextField(controller: _nameController, hint: 'Full Name', inputType: TextInputType.name),
               const SizedBox(height: 18),
-              _buildTextField(
-                controller: _emailController,
-                hint: 'Enter E-mail',
-                inputType: TextInputType.emailAddress,
-              ),
+              _buildTextField(controller: _emailController, hint: 'Enter E-mail', inputType: TextInputType.emailAddress),
               const SizedBox(height: 18),
               _buildTextField(
                 controller: _passwordController,
@@ -161,14 +167,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 obscure: _obscurePassword,
                 suffixIcon: IconButton(
                   icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_off
-                        : Icons.visibility,
+                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
                     color: Colors.grey.shade400,
                   ),
-                  onPressed: () {
-                    setState(() => _obscurePassword = !_obscurePassword);
-                  },
+                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                 ),
               ),
               const SizedBox(height: 18),
@@ -178,24 +180,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 obscure: _obscureConfirm,
                 suffixIcon: IconButton(
                   icon: Icon(
-                    _obscureConfirm
-                        ? Icons.visibility_off
-                        : Icons.visibility,
+                    _obscureConfirm ? Icons.visibility_off : Icons.visibility,
                     color: Colors.grey.shade400,
                   ),
-                  onPressed: () {
-                    setState(() => _obscureConfirm = !_obscureConfirm);
-                  },
+                  onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
                 ),
               ),
               const SizedBox(height: 24),
               const Text(
                 'Sign up as:',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black87),
               ),
               const SizedBox(height: 10),
               Row(
@@ -205,12 +199,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       label: 'Patient',
                       icon: Icons.person,
                       selected: _selectedUserType == UserType.patient,
-                      onTap: () {
-                        setState(() {
-                          _selectedUserType = UserType.patient;
-                          _selectedSpecialization = null;
-                        });
-                      },
+                      onTap: () => setState(() {
+                        _selectedUserType = UserType.patient;
+                        _selectedSpecialization = null;
+                      }),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -219,11 +211,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       label: 'Care Provider',
                       icon: Icons.medical_services,
                       selected: _selectedUserType == UserType.provider,
-                      onTap: () {
-                        setState(() {
-                          _selectedUserType = UserType.provider;
-                        });
-                      },
+                      onTap: () => setState(() => _selectedUserType = UserType.provider),
                     ),
                   ),
                 ],
@@ -234,14 +222,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   initialValue: _selectedSpecialization,
                   decoration: InputDecoration(
                     hintText: 'Select Specialization',
-                    hintStyle: TextStyle(
-                      color: Colors.grey.shade400,
-                      fontSize: 15,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
+                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(color: Colors.grey.shade300),
@@ -252,21 +234,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(
-                        color: Color(0xFF4A55A2),
-                        width: 2,
-                      ),
+                      borderSide: const BorderSide(color: Color(0xFF4A55A2), width: 2),
                     ),
                   ),
                   items: _specializations.map((spec) {
-                    return DropdownMenuItem(
-                      value: spec,
-                      child: Text(spec, style: const TextStyle(fontSize: 15)),
-                    );
+                    return DropdownMenuItem(value: spec, child: Text(spec, style: const TextStyle(fontSize: 15)));
                   }).toList(),
-                  onChanged: (value) {
-                    setState(() => _selectedSpecialization = value);
-                  },
+                  onChanged: (value) => setState(() => _selectedSpecialization = value),
                 ),
               ],
               const SizedBox(height: 30),
@@ -278,50 +252,72 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4A55A2),
                     disabledBackgroundColor: const Color(0xFF4A55A2).withValues(alpha: 0.6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     elevation: 0,
                   ),
                   child: _isLoading
                       ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.5,
-                          ),
+                          width: 24, height: 24,
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                         )
                       : const Text(
                           'Sign Up',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
                         ),
                 ),
               ),
+              if (_selectedUserType == UserType.patient) ...[
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text('Or', style: TextStyle(color: Colors.grey.shade500, fontSize: 14)),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: OutlinedButton.icon(
+                    onPressed: _isGoogleLoading ? null : _handleGoogleSignUp,
+                    icon: _isGoogleLoading
+                        ? const SizedBox(
+                            width: 20, height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Image.network(
+                            'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg',
+                            width: 22, height: 22,
+                            errorBuilder: (_, _, _) => const Icon(Icons.g_mobiledata, size: 28),
+                          ),
+                    label: const Text(
+                      'Sign up with Google',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black87),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: Colors.grey.shade300),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Already have an account? ',
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: const Text(
                       'Log In',
-                      style: TextStyle(
-                        color: Color(0xFF4A55A2),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Color(0xFF4A55A2), fontWeight: FontWeight.w600, fontSize: 14),
                     ),
                   ),
                 ],
@@ -349,10 +345,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         hintText: hint,
         hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
         suffixIcon: suffixIcon,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: Colors.grey.shade300),
@@ -382,18 +375,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF4A55A2) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: const Color(0xFF4A55A2),
-            width: selected ? 2 : 1,
-          ),
+          border: Border.all(color: const Color(0xFF4A55A2), width: selected ? 2 : 1),
         ),
         child: Column(
           children: [
-            Icon(
-              icon,
-              size: 30,
-              color: selected ? Colors.white : const Color(0xFF4A55A2),
-            ),
+            Icon(icon, size: 30, color: selected ? Colors.white : const Color(0xFF4A55A2)),
             const SizedBox(height: 6),
             Text(
               label,

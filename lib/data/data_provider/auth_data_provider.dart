@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthDataProvider {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -29,6 +30,14 @@ class AuthDataProvider {
     );
   }
 
+  Future<UserCredential?> signInWithGoogle() async {
+    final googleUser = await GoogleSignIn.instance.authenticate();
+    final idToken = googleUser.authentication.idToken;
+
+    final credential = GoogleAuthProvider.credential(idToken: idToken);
+    return _auth.signInWithCredential(credential);
+  }
+
   Future<void> updateDisplayName(String name) {
     return _auth.currentUser!.updateDisplayName(name);
   }
@@ -47,13 +56,28 @@ class AuthDataProvider {
 
   bool get isEmailVerified => _auth.currentUser?.emailVerified ?? false;
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    await GoogleSignIn.instance.signOut();
+    await _auth.signOut();
+  }
 
   Future<void> storeUserData(String uid, Map<String, dynamic> data) {
     return _firestore.collection('users').doc(uid).set(data);
   }
 
+  Future<void> updateUserData(String uid, Map<String, dynamic> data) {
+    return _firestore.collection('users').doc(uid).update(data);
+  }
+
   Future<DocumentSnapshot<Map<String, dynamic>>> getUserDoc(String uid) {
     return _firestore.collection('users').doc(uid).get();
+  }
+
+  Future<void> deleteUserData(String uid) {
+    return _firestore.collection('users').doc(uid).delete();
+  }
+
+  Future<void> deleteAuthAccount() async {
+    await _auth.currentUser?.delete();
   }
 }

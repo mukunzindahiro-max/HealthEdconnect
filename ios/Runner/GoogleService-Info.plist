@@ -24,6 +24,10 @@
 	<true></true>
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
+	<key>CLIENT_ID</key>
+	<string>502445806419-12kaqcvtrhs0hdpm0jvt6noi8bl2ngrs.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.502445806419-12kaqcvtrhs0hdpm0jvt6noi8bl2ngrs</string>
 	<key>GOOGLE_APP_ID</key>
 	<string>1:502445806419:ios:cd07a0320dec0b646007a6</string>
 </dict>

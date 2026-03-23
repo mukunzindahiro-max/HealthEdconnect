@@ -12,7 +12,20 @@
           "package_name": "com.example.healthedconnectapp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "502445806419-l465kjiqr4nirakgfe8h3u37m42mfpcg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.healthedconnectapp",
+            "certificate_hash": "37b8395f88010be1b2ff28ea2ef79f911665741c"
+          }
+        },
+        {
+          "client_id": "502445806419-s3u51jti8re0uo99gbbga83ndl8d49tn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDaIIIERV5jYenliEnP14lLTJ3QxBe3GGg"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "502445806419-s3u51jti8re0uo99gbbga83ndl8d49tn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "502445806419-12kaqcvtrhs0hdpm0jvt6noi8bl2ngrs.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.healthedconnectapp"
+              }
+            }
+          ]
         }
       }
     }

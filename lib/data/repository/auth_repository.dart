@@ -75,6 +75,42 @@ class AuthRepository {
     }
   }
 
+  Future<Map<String, dynamic>> signInWithGoogle() async {
+    try {
+      final credential = await _dataProvider.signInWithGoogle();
+      if (credential == null) {
+        return {'success': false, 'message': 'Google sign-in cancelled'};
+      }
+
+      final user = credential.user!;
+      final existingUser = await getUserData(user.uid);
+
+      if (existingUser == null) {
+        final userModel = UserModel(
+          uid: user.uid,
+          name: user.displayName ?? '',
+          email: user.email ?? '',
+          role: 'patient',
+        );
+        final data = userModel.toMap();
+        data['createdAt'] = FieldValue.serverTimestamp();
+        await _dataProvider.storeUserData(user.uid, data);
+      } else if (existingUser.role == 'provider') {
+        await _dataProvider.signOut();
+        return {
+          'success': false,
+          'message': 'Google Sign-In is only available for patients. Please use email/password to log in as a Care Provider.',
+        };
+      }
+
+      return {'success': true, 'role': 'patient'};
+    } on FirebaseAuthException catch (e) {
+      return {'success': false, 'message': _getErrorMessage(e.code)};
+    } catch (e) {
+      return {'success': false, 'message': 'Google sign-in failed. Please try again.'};
+    }
+  }
+
   Future<UserModel?> getUserData(String uid) async {
     final doc = await _dataProvider.getUserDoc(uid);
     if (doc.exists && doc.data() != null) {
@@ -86,6 +122,24 @@ class AuthRepository {
   Future<String> getUserRole(String uid) async {
     final user = await getUserData(uid);
     return user?.role ?? 'patient';
+  }
+
+  Future<void> updateProfile({
+    required String uid,
+    required Map<String, dynamic> data,
+  }) async {
+    await _dataProvider.updateUserData(uid, data);
+    if (data.containsKey('name')) {
+      await _dataProvider.updateDisplayName(data['name']);
+    }
+  }
+
+  Future<void> deleteAccount() async {
+    final uid = currentUser?.uid;
+    if (uid != null) {
+      await _dataProvider.deleteUserData(uid);
+    }
+    await _dataProvider.deleteAuthAccount();
   }
 
   Future<void> sendEmailVerification() => _dataProvider.sendEmailVerification();
@@ -121,6 +175,8 @@ class AuthRepository {
         return 'Too many attempts. Please try again later.';
       case 'invalid-credential':
         return 'Invalid email or password.';
+      case 'requires-recent-login':
+        return 'Please log out and log back in before deleting your account.';
       default:
         return 'An error occurred. Please try again.';
     }
