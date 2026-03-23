@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -63,7 +60,19 @@ class DefaultFirebaseOptions {
     messagingSenderId: '502445806419',
     projectId: 'healthconnect-d9b7c',
     storageBucket: 'healthconnect-d9b7c.firebasestorage.app',
+    androidClientId: '502445806419-l465kjiqr4nirakgfe8h3u37m42mfpcg.apps.googleusercontent.com',
+    iosClientId: '502445806419-12kaqcvtrhs0hdpm0jvt6noi8bl2ngrs.apps.googleusercontent.com',
     iosBundleId: 'com.example.healthedconnectapp',
+  );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyCHHZddafpnzWzHKcrN6pyF-xn9Eoqi5HM',
+    appId: '1:502445806419:web:d076c48896b8176d6007a6',
+    messagingSenderId: '502445806419',
+    projectId: 'healthconnect-d9b7c',
+    authDomain: 'healthconnect-d9b7c.firebaseapp.com',
+    storageBucket: 'healthconnect-d9b7c.firebasestorage.app',
+    measurementId: 'G-7GR4NWW2LX',
   );
 
 }
