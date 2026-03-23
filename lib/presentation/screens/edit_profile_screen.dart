@@ -1,25 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/auth_provider.dart';
 
-class EditProfileScreen extends StatefulWidget {
+class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
   @override
-  State<EditProfileScreen> createState() => _EditProfileScreenState();
+  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditProfileScreenState extends State<EditProfileScreen> {
-  final _nameController = TextEditingController(text: 'John Doe');
-  final _phoneController = TextEditingController(text: '+123 567 89000');
-  final _emailController = TextEditingController(text: 'johndoe@example.com');
+class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _dobController = TextEditingController();
+  bool _isLoading = false;
+  bool _dataLoaded = false;
+  String? _email;
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
-    _emailController.dispose();
     _dobController.dispose();
     super.dispose();
+  }
+
+  void _loadUserData() {
+    if (_dataLoaded) return;
+    final userAsync = ref.read(currentUserDataProvider);
+    userAsync.whenData((user) {
+      if (user != null && mounted) {
+        _nameController.text = user.name;
+        _phoneController.text = user.phone ?? '';
+        _dobController.text = user.dateOfBirth ?? '';
+        setState(() {
+          _email = user.email;
+          _dataLoaded = true;
+        });
+      }
+    });
   }
 
   Future<void> _pickDate() async {
@@ -37,156 +56,193 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
+  Future<void> _updateProfile() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Name cannot be empty')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final repo = ref.read(authRepositoryProvider);
+      final uid = repo.currentUser?.uid;
+      if (uid == null) return;
+
+      await repo.updateProfile(uid: uid, data: {
+        'name': name,
+        'phone': _phoneController.text.trim(),
+        'dateOfBirth': _dobController.text.trim(),
+      });
+
+      ref.invalidate(currentUserDataProvider);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile updated successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update profile: $e'), backgroundColor: Colors.red),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final userAsync = ref.watch(currentUserDataProvider);
+
+    userAsync.when(
+      data: (_) => _loadUserData(),
+      loading: () {},
+      error: (_, _) {},
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: const Icon(
-                        Icons.arrow_back_ios,
-                        color: Color(0xFF4A8AF5),
-                        size: 22,
+        child: userAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator(color: Color(0xFF4A8AF5))),
+          error: (e, _) => Center(child: Text('Error: $e')),
+          data: (_) => SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(Icons.arrow_back_ios, color: Color(0xFF4A8AF5), size: 22),
                       ),
-                    ),
-                    const Expanded(
-                      child: Center(
-                        child: Text(
-                          'Profile',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black,
+                      const Expanded(
+                        child: Center(
+                          child: Text(
+                            'Edit Profile',
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.black),
                           ),
                         ),
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: () {},
-                      child: const Icon(
-                        Icons.settings_outlined,
-                        color: Color(0xFF4A8AF5),
-                        size: 24,
-                      ),
-                    ),
-                  ],
+                      const SizedBox(width: 22),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Center(
-                child: Stack(
-                  children: [
-                    Container(
-                      width: 110,
-                      height: 110,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFF4A8AF5).withValues(alpha: 0.3),
-                          width: 3,
-                        ),
-                      ),
-                      child: const CircleAvatar(
-                        radius: 52,
-                        backgroundColor: Color(0xFFE8E8E8),
-                        child: Icon(Icons.person, size: 50, color: Colors.grey),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 2,
-                      right: 2,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF4A8AF5),
+                const SizedBox(height: 20),
+                Center(
+                  child: Stack(
+                    children: [
+                      Container(
+                        width: 110,
+                        height: 110,
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.edit,
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildLabel('Full Name'),
-                    const SizedBox(height: 8),
-                    _buildField(_nameController),
-                    const SizedBox(height: 20),
-                    _buildLabel('Phone Number'),
-                    const SizedBox(height: 8),
-                    _buildField(
-                      _phoneController,
-                      inputType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: 20),
-                    _buildLabel('Email'),
-                    const SizedBox(height: 8),
-                    _buildField(
-                      _emailController,
-                      inputType: TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: 20),
-                    _buildLabel('Date Of Birth'),
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: _pickDate,
-                      child: AbsorbPointer(
-                        child: _buildField(
-                          _dobController,
-                          hintText: 'DD / MM / YYY',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 40),
-                    Center(
-                      child: SizedBox(
-                        width: 220,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4A8AF5),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: const Text(
-                            'Update Profile',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
+                          border: Border.all(
+                            color: const Color(0xFF4A8AF5).withValues(alpha: 0.3),
+                            width: 3,
                           ),
                         ),
+                        child: const CircleAvatar(
+                          radius: 52,
+                          backgroundColor: Color(0xFFE8E8E8),
+                          child: Icon(Icons.person, size: 50, color: Colors.grey),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      Positioned(
+                        bottom: 2,
+                        right: 2,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4A8AF5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.edit, size: 16, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 30),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildLabel('Full Name'),
+                      const SizedBox(height: 8),
+                      _buildField(_nameController),
+                      const SizedBox(height: 20),
+                      _buildLabel('Email'),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5F7FA),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _email ?? '',
+                          style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      _buildLabel('Phone Number'),
+                      const SizedBox(height: 8),
+                      _buildField(_phoneController, inputType: TextInputType.phone),
+                      const SizedBox(height: 20),
+                      _buildLabel('Date Of Birth'),
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        onTap: _pickDate,
+                        child: AbsorbPointer(
+                          child: _buildField(_dobController, hintText: 'DD / MM / YYYY'),
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      Center(
+                        child: SizedBox(
+                          width: 220,
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _updateProfile,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF4A8AF5),
+                              disabledBackgroundColor: const Color(0xFF4A8AF5).withValues(alpha: 0.6),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              elevation: 0,
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(
+                                    width: 22, height: 22,
+                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                                  )
+                                : const Text(
+                                    'Update Profile',
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -196,11 +252,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: Colors.black87,
-      ),
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),
     );
   }
 
@@ -215,16 +267,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         filled: true,
         fillColor: const Color(0xFFF5F7FA),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
       ),
     );
   }

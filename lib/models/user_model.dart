@@ -4,6 +4,8 @@ class UserModel {
   final String email;
   final String role;
   final String? specialization;
+  final String? phone;
+  final String? dateOfBirth;
   final DateTime? createdAt;
 
   const UserModel({
@@ -12,6 +14,8 @@ class UserModel {
     required this.email,
     required this.role,
     this.specialization,
+    this.phone,
+    this.dateOfBirth,
     this.createdAt,
   });
 
@@ -22,6 +26,8 @@ class UserModel {
       email: map['email'] ?? '',
       role: map['role'] ?? 'patient',
       specialization: map['specialization'],
+      phone: map['phone'],
+      dateOfBirth: map['dateOfBirth'],
       createdAt: map['createdAt']?.toDate(),
     );
   }
@@ -33,6 +39,8 @@ class UserModel {
       'email': email,
       'role': role,
       if (specialization != null) 'specialization': specialization,
+      if (phone != null) 'phone': phone,
+      if (dateOfBirth != null) 'dateOfBirth': dateOfBirth,
     };
   }
 
