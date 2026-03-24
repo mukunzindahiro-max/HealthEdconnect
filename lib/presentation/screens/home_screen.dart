@@ -6,6 +6,7 @@ import '../../providers/content_provider.dart';
 import 'bookmark_screen.dart';
 import 'content_creation_screen.dart';
 import 'my_profile_screen.dart';
+import 'notification_screen.dart';
 
 const _blue = Color(0xFF4A6CF7);
 
@@ -237,6 +238,15 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const Spacer(),
+              _HeaderNotificationButton(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                  );
+                },
+              ),
+              const SizedBox(width: 12),
               CircleAvatar(
                 radius: 20,
                 backgroundColor: Colors.grey.shade200,
@@ -643,6 +653,49 @@ class ContentCard extends ConsumerWidget {
                 : Icons.article_outlined,
         size: 36,
         color: _blue.withValues(alpha: 0.5),
+      ),
+    );
+  }
+}
+
+class _HeaderNotificationButton extends StatelessWidget {
+  const _HeaderNotificationButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F6FF),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Icon(
+              Icons.notifications_none_rounded,
+              color: Color(0xFF4A8AF5),
+            ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: Color(0xFF3568FF),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
