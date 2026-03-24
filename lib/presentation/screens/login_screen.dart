@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import 'home_screen.dart';
-import 'provider_home_screen.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
 import 'email_verification_screen.dart';
@@ -76,16 +75,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _navigateToHome(String role) {
-    Widget home;
-    if (role == 'provider') {
-      home = const ProviderHomeScreen();
-    } else {
-      home = const HomeScreen();
-    }
-
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => home),
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
       (_) => false,
     );
   }

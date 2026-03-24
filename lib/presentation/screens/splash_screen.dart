@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import 'login_screen.dart';
 import 'home_screen.dart';
-import 'provider_home_screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -38,19 +37,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final repo = ref.read(authRepositoryProvider);
 
     if (user != null && user.emailVerified) {
-      final role = await repo.getUserRole(user.uid);
       if (!mounted) return;
-
-      Widget home;
-      if (role == 'provider') {
-        home = const ProviderHomeScreen();
-      } else {
-        home = const HomeScreen();
-      }
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => home),
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
     } else {
       if (user != null) await repo.signOut();
