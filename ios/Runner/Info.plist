@@ -56,5 +56,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library to attach images and videos to health content.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>We need camera access to capture images for health content.</string>
 </dict>
 </plist>

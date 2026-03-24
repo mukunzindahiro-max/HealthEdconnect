@@ -1,144 +1,136 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../models/content_model.dart';
+import '../../providers/content_provider.dart';
+import 'home_screen.dart';
 
-class BookmarkPage extends StatefulWidget {
-  const BookmarkPage({Key? key}) : super(key: key);
+const _blue = Color(0xFF4A6CF7);
+
+class BookmarkScreen extends ConsumerStatefulWidget {
+  const BookmarkScreen({super.key});
 
   @override
-  State<BookmarkPage> createState() => _BookmarkPageState();
+  ConsumerState<BookmarkScreen> createState() => _BookmarkScreenState();
 }
 
-class _BookmarkPageState extends State<BookmarkPage> {
-  // 🔹 Sample listings (replace later with your real data)
-  final List<Map<String, String>> listings = [
-    {
-      'id': '1',
-      'title': 'Kigali Coffee Shop',
-      'description': 'Best coffee in town'
-    },
-    {
-      'id': '2',
-      'title': 'Healthy Food Market',
-      'description': 'Fresh organic foods'
-    },
-    {
-      'id': '3',
-      'title': 'Fitness Center',
-      'description': 'Modern gym facilities'
-    },
-  ];
+class _BookmarkScreenState extends ConsumerState<BookmarkScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
 
-  // 🔹 Bookmarked items (stored in memory only)
-  List<Map<String, String>> bookmarks = [];
-
-  // 🔹 Check if item is bookmarked
-  bool isBookmarked(String id) {
-    return bookmarks.any((item) => item['id'] == id);
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
   }
 
-  // 🔹 Toggle bookmark
-  void toggleBookmark(Map<String, String> item) {
-    setState(() {
-      if (isBookmarked(item['id']!)) {
-        bookmarks.removeWhere((b) => b['id'] == item['id']);
-      } else {
-        bookmarks.add(item);
-      }
-    });
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
-  // 🔹 Remove bookmark
-  void removeBookmark(String id) {
-    setState(() {
-      bookmarks.removeWhere((item) => item['id'] == id);
-    });
+  List<ContentModel> _filterByType(List<ContentModel> posts, String type) {
+    return posts.where((p) => p.type == type).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Bookmarks"),
-        centerTitle: true,
-      ),
-      body: Column(
+    final postsAsync = ref.watch(postsStreamProvider);
+    final bookmarkIds = ref.watch(bookmarkIdsProvider);
+
+    return SafeArea(
+      child: Column(
         children: [
-          // 🔹 ALL LISTINGS
-          const Padding(
-            padding: EdgeInsets.all(10),
-            child: Text(
-              "All Listings",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Row(
+              children: [
+                const Text('HealthConnect',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              ],
             ),
           ),
-
+          const SizedBox(height: 14),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              indicator: BoxDecoration(
+                color: _blue,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.grey.shade600,
+              labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              dividerHeight: 0,
+              indicatorSize: TabBarIndicatorSize.tab,
+              tabs: const [
+                Tab(text: 'Article'),
+                Tab(text: 'Video'),
+                Tab(text: 'Infographics'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           Expanded(
-            child: ListView.builder(
-              itemCount: listings.length,
-              itemBuilder: (context, index) {
-                final item = listings[index];
-                final saved = isBookmarked(item['id']!);
+            child: postsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator(color: _blue)),
+              error: (e, _) => Center(child: Text('Error: $e')),
+              data: (allPosts) {
+                final bookmarkedPosts = allPosts
+                    .where((p) => bookmarkIds.contains(p.id))
+                    .toList();
 
-                return Card(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  child: ListTile(
-                    title: Text(item['title']!),
-                    subtitle: Text(item['description']!),
-                    trailing: IconButton(
-                      icon: Icon(
-                        saved
-                            ? Icons.bookmark
-                            : Icons.bookmark_border,
-                        color: saved ? Colors.blue : Colors.grey,
-                      ),
-                      onPressed: () => toggleBookmark(item),
-                    ),
-                  ),
+                return TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _BookmarkList(posts: _filterByType(bookmarkedPosts, 'article')),
+                    _BookmarkList(posts: _filterByType(bookmarkedPosts, 'video')),
+                    _BookmarkList(posts: _filterByType(bookmarkedPosts, 'infographic')),
+                  ],
                 );
               },
             ),
           ),
-
-          const Divider(),
-
-          // 🔹 BOOKMARKED ITEMS
-          const Padding(
-            padding: EdgeInsets.all(10),
-            child: Text(
-              "My Bookmarks",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ),
-
-          Expanded(
-            child: bookmarks.isEmpty
-                ? const Center(child: Text("No bookmarks yet 😢"))
-                : ListView.builder(
-                    itemCount: bookmarks.length,
-                    itemBuilder: (context, index) {
-                      final item = bookmarks[index];
-
-                      return Card(
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        child: ListTile(
-                          leading: const Icon(Icons.bookmark,
-                              color: Colors.blue),
-                          title: Text(item['title']!),
-                          subtitle: Text(item['description']!),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete,
-                                color: Colors.red),
-                            onPressed: () =>
-                                removeBookmark(item['id']!),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _BookmarkList extends StatelessWidget {
+  final List<ContentModel> posts;
+  const _BookmarkList({required this.posts});
+
+  @override
+  Widget build(BuildContext context) {
+    if (posts.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.bookmark_border, size: 56, color: Colors.grey.shade300),
+            const SizedBox(height: 12),
+            Text('No bookmarks yet',
+                style: TextStyle(fontSize: 15, color: Colors.grey.shade500)),
+            const SizedBox(height: 6),
+            Text('Save articles, videos, or infographics to view them here',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade400)),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      itemCount: posts.length,
+      itemBuilder: (_, i) => ContentCard(post: posts[i]),
     );
   }
 }

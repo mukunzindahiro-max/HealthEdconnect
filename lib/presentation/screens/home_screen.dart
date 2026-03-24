@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../models/content_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/content_provider.dart';
+import 'bookmark_screen.dart';
+import 'content_creation_screen.dart';
 import 'my_profile_screen.dart';
+
+const _blue = Color(0xFF4A6CF7);
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -16,24 +22,47 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final userAsync = ref.watch(currentUserDataProvider);
-
     final userData = userAsync.when(
       data: (user) => user,
       loading: () => null,
       error: (_, _) => null,
     );
 
-    final pages = [
-      _HomeFeed(name: userData?.name),
-      const _SearchPlaceholder(),
-      const _CreatePlaceholder(),
-      const _BookmarkPlaceholder(),
-      MyProfileScreen(
-        name: userData?.name,
-        role: userData?.role,
-        specialization: userData?.specialization,
-      ),
-    ];
+    final isProvider = userData?.isProvider ?? false;
+
+    final List<Widget> pages;
+    if (isProvider) {
+      pages = [
+        _HomeFeedPage(userName: userData?.name),
+        const _SearchPage(),
+        ContentCreationScreen(
+          authorId: userData!.uid,
+          authorName: userData.name,
+          authorSpecialization: userData.specialization,
+        ),
+        const BookmarkScreen(),
+        MyProfileScreen(
+          name: userData.name,
+          role: userData.role,
+          specialization: userData.specialization,
+        ),
+      ];
+    } else {
+      pages = [
+        _HomeFeedPage(userName: userData?.name),
+        const _SearchPage(),
+        const BookmarkScreen(),
+        MyProfileScreen(
+          name: userData?.name,
+          role: userData?.role,
+          specialization: userData?.specialization,
+        ),
+      ];
+    }
+
+    if (_currentIndex >= pages.length) {
+      _currentIndex = 0;
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -54,13 +83,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildNavItem(Icons.home_outlined, Icons.home, 0),
-                _buildNavItem(Icons.search_outlined, Icons.search, 1),
-                _buildAddButton(),
-                _buildNavItem(Icons.bookmark_outline, Icons.bookmark, 3),
-                _buildNavItem(Icons.person_outline, Icons.person, 4),
-              ],
+              children: isProvider
+                  ? [
+                      _buildNavItem(Icons.home_outlined, Icons.home, 0),
+                      _buildNavItem(Icons.search_outlined, Icons.search, 1),
+                      _buildAddButton(),
+                      _buildNavItem(Icons.bookmark_outline, Icons.bookmark, 3),
+                      _buildNavItem(Icons.person_outline, Icons.person, 4),
+                    ]
+                  : [
+                      _buildNavItem(Icons.home_outlined, Icons.home, 0),
+                      _buildNavItem(Icons.search_outlined, Icons.search, 1),
+                      _buildNavItem(Icons.bookmark_outline, Icons.bookmark, 2),
+                      _buildNavItem(Icons.person_outline, Icons.person, 3),
+                    ],
             ),
           ),
         ),
@@ -75,7 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Icon(
         isActive ? activeIcon : icon,
         size: 28,
-        color: isActive ? const Color(0xFF4A8AF5) : Colors.grey.shade400,
+        color: isActive ? _blue : Colors.grey.shade400,
       ),
     );
   }
@@ -86,107 +122,527 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Container(
         width: 42,
         height: 42,
-        decoration: const BoxDecoration(
-          color: Color(0xFF4A8AF5),
-          shape: BoxShape.circle,
-        ),
+        decoration: const BoxDecoration(color: _blue, shape: BoxShape.circle),
         child: const Icon(Icons.add, color: Colors.white, size: 26),
       ),
     );
   }
 }
 
-class _HomeFeed extends StatelessWidget {
-  final String? name;
+// ---------------------------------------------------------------------------
+// Home Feed Page
+// ---------------------------------------------------------------------------
+class _HomeFeedPage extends ConsumerStatefulWidget {
+  final String? userName;
+  const _HomeFeedPage({this.userName});
 
-  const _HomeFeed({this.name});
+  @override
+  ConsumerState<_HomeFeedPage> createState() => _HomeFeedPageState();
+}
+
+class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
+  int _feedTab = 0;
+  final _feedTabs = ['Trending', 'Recommended', 'Latest'];
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<ContentModel> _sortPosts(List<ContentModel> posts) {
+    final sorted = List<ContentModel>.from(posts);
+    switch (_feedTab) {
+      case 0:
+        sorted.sort((a, b) => b.likeCount.compareTo(a.likeCount));
+        break;
+      case 1:
+        sorted.shuffle();
+        break;
+      case 2:
+      default:
+        sorted.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    }
+    if (_searchQuery.isNotEmpty) {
+      final q = _searchQuery.toLowerCase();
+      return sorted.where((p) =>
+          p.title.toLowerCase().contains(q) ||
+          p.body.toLowerCase().contains(q) ||
+          p.authorName.toLowerCase().contains(q) ||
+          p.category.toLowerCase().contains(q)).toList();
+    }
+    return sorted;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final postsAsync = ref.watch(postsStreamProvider);
+    final providersAsync = ref.watch(providersListProvider);
+
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Hello, ${name ?? 'User'}',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black,
+      child: Column(
+        children: [
+          _buildAppBar(),
+          Expanded(
+            child: postsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator(color: _blue)),
+              error: (e, _) => Center(child: Text('Error: $e')),
+              data: (posts) {
+                final sorted = _sortPosts(posts);
+                return ListView(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  children: [
+                    providersAsync.when(
+                      data: (providers) => providers.isEmpty
+                          ? const SizedBox.shrink()
+                          : _buildProviderCards(providers),
+                      loading: () => const SizedBox(height: 120),
+                      error: (_, _) => const SizedBox.shrink(),
                     ),
+                    const SizedBox(height: 8),
+                    _buildFilterRow(),
+                    const SizedBox(height: 8),
+                    if (sorted.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 60),
+                        child: Center(
+                          child: Text('No content yet',
+                              style: TextStyle(color: Colors.grey, fontSize: 16)),
+                        ),
+                      )
+                    else
+                      ...sorted.map((post) => ContentCard(post: post)),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'HealthConnect',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: Colors.grey.shade200,
+                child: const Icon(Icons.person, color: Colors.grey, size: 22),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text('explore',
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade500)),
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (v) => setState(() => _searchQuery = v),
+              decoration: InputDecoration(
+                hintText: 'Search',
+                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                prefixIcon: Icon(Icons.search, color: Colors.grey.shade400),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildFeedTabs(),
+          const SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeedTabs() {
+    return Row(
+      children: List.generate(_feedTabs.length, (i) {
+        final active = _feedTab == i;
+        return Padding(
+          padding: const EdgeInsets.only(right: 20),
+          child: GestureDetector(
+            onTap: () => setState(() => _feedTab = i),
+            child: Column(
+              children: [
+                Text(
+                  _feedTabs[i],
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: active ? _blue : Colors.grey.shade500,
                   ),
                 ),
-                const CircleAvatar(
-                  radius: 24,
-                  backgroundColor: Color(0xFFE8E8E8),
-                  child: Icon(Icons.person, color: Colors.grey),
+                const SizedBox(height: 4),
+                Container(
+                  height: 2,
+                  width: 50,
+                  color: active ? _blue : Colors.transparent,
                 ),
               ],
             ),
-            const Expanded(
-              child: Center(
-                child: Text(
-                  'Home Feed',
-                  style: TextStyle(fontSize: 18, color: Colors.grey),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildProviderCards(List<Map<String, dynamic>> providers) {
+    return SizedBox(
+      height: 150,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: providers.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final p = providers[index];
+          return SizedBox(
+            width: 110,
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 42,
+                  backgroundColor: Colors.grey.shade200,
+                  child: const Icon(Icons.person, size: 40, color: Colors.grey),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  'Dr. ${p['name'] ?? 'Doctor'}',
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                if (p['specialization'] != null)
+                  Text(
+                    p['specialization'],
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                  ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFilterRow() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: _blue,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Text('Articles',
+                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(width: 10),
+          const Spacer(),
+          Icon(Icons.bookmark_border, color: Colors.grey.shade500, size: 22),
+          const SizedBox(width: 12),
+          Icon(Icons.tune, color: Colors.grey.shade500, size: 22),
+        ],
       ),
     );
   }
 }
 
-class _SearchPlaceholder extends StatelessWidget {
-  const _SearchPlaceholder();
+// ---------------------------------------------------------------------------
+// Search Page
+// ---------------------------------------------------------------------------
+class _SearchPage extends ConsumerStatefulWidget {
+  const _SearchPage();
+
+  @override
+  ConsumerState<_SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends ConsumerState<_SearchPage> {
+  final _controller = TextEditingController();
+  String _query = '';
+  int _tab = 0;
+  final _tabs = ['All', 'Category', 'Popular', 'Recents'];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  List<ContentModel> _filter(List<ContentModel> posts) {
+    var filtered = List<ContentModel>.from(posts);
+    if (_query.isNotEmpty) {
+      final q = _query.toLowerCase();
+      filtered = filtered.where((p) =>
+          p.title.toLowerCase().contains(q) ||
+          p.body.toLowerCase().contains(q) ||
+          p.authorName.toLowerCase().contains(q) ||
+          p.category.toLowerCase().contains(q)).toList();
+    }
+    switch (_tab) {
+      case 2:
+        filtered.sort((a, b) => b.likeCount.compareTo(a.likeCount));
+        break;
+      case 3:
+        filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        break;
+    }
+    return filtered;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const SafeArea(
-      child: Center(
-        child: Text(
-          'Search',
-          style: TextStyle(fontSize: 18, color: Colors.grey),
-        ),
+    final postsAsync = ref.watch(postsStreamProvider);
+
+    return SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Text('HealthConnect',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: TextField(
+                    controller: _controller,
+                    onChanged: (v) => setState(() => _query = v),
+                    decoration: InputDecoration(
+                      hintText: 'Search',
+                      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                      prefixIcon: Icon(Icons.search, color: Colors.grey.shade400),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _buildTabs(),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+          Expanded(
+            child: postsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator(color: _blue)),
+              error: (e, _) => Center(child: Text('Error: $e')),
+              data: (posts) {
+                final filtered = _filter(posts);
+                if (filtered.isEmpty) {
+                  return Center(
+                    child: Text(_query.isEmpty ? 'Search for health content' : 'No results found',
+                        style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
+                  );
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                  itemCount: filtered.length,
+                  itemBuilder: (_, i) => ContentCard(post: filtered[i]),
+                );
+              },
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildTabs() {
+    return Row(
+      children: List.generate(_tabs.length, (i) {
+        final active = _tab == i;
+        return Padding(
+          padding: const EdgeInsets.only(right: 18),
+          child: GestureDetector(
+            onTap: () => setState(() => _tab = i),
+            child: Column(
+              children: [
+                Text(
+                  _tabs[i],
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: active ? _blue : Colors.grey.shade500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  height: 2, width: 40,
+                  color: active ? _blue : Colors.transparent,
+                ),
+              ],
+            ),
+          ),
+        );
+      }),
     );
   }
 }
 
-class _CreatePlaceholder extends StatelessWidget {
-  const _CreatePlaceholder();
+// ---------------------------------------------------------------------------
+// Shared Content Card Widget
+// ---------------------------------------------------------------------------
+class ContentCard extends ConsumerWidget {
+  final ContentModel post;
+  const ContentCard({super.key, required this.post});
 
   @override
-  Widget build(BuildContext context) {
-    return const SafeArea(
-      child: Center(
-        child: Text(
-          'Create Content',
-          style: TextStyle(fontSize: 18, color: Colors.grey),
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookmarks = ref.watch(bookmarkIdsProvider);
+    final isBookmarked = bookmarks.contains(post.id);
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: post.imageUrl != null
+                ? Image.network(
+                    post.imageUrl!,
+                    width: 90,
+                    height: 90,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => _placeholderThumb(),
+                  )
+                : _placeholderThumb(),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        post.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2D3142),
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => ref.read(bookmarkIdsProvider.notifier).toggle(post.id),
+                      child: Icon(
+                        isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                        color: isBookmarked ? _blue : Colors.grey.shade400,
+                        size: 22,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  post.body,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.4),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 10,
+                      backgroundColor: Colors.grey.shade300,
+                      child: const Icon(Icons.person, size: 12, color: Colors.white),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        post.authorName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                      ),
+                    ),
+                    Text(post.timeAgo,
+                        style: TextStyle(fontSize: 11, color: Colors.grey.shade400)),
+                    const SizedBox(width: 10),
+                    Icon(Icons.favorite, size: 14, color: Colors.red.shade300),
+                    const SizedBox(width: 3),
+                    Text(post.likesFormatted,
+                        style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
-}
 
-class _BookmarkPlaceholder extends StatelessWidget {
-  const _BookmarkPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SafeArea(
-      child: Center(
-        child: Text(
-          'Bookmarks',
-          style: TextStyle(fontSize: 18, color: Colors.grey),
-        ),
+  Widget _placeholderThumb() {
+    return Container(
+      width: 90,
+      height: 90,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8ECF4),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(
+        post.type == 'video'
+            ? Icons.play_circle_outline
+            : post.type == 'infographic'
+                ? Icons.image_outlined
+                : Icons.article_outlined,
+        size: 36,
+        color: _blue.withValues(alpha: 0.5),
       ),
     );
   }
