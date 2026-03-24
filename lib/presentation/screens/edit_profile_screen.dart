@@ -16,7 +16,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool _isLoading = false;
   bool _dataLoaded = false;
   String? _email;
-
+  
+  
   @override
   void dispose() {
     _nameController.dispose();
