@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import 'edit_profile_screen.dart';
+import 'help_faq_screen.dart';
 import 'login_screen.dart';
 
 class MyProfileScreen extends ConsumerWidget {
@@ -87,7 +88,13 @@ class MyProfileScreen extends ConsumerWidget {
             ),
             _buildMenuItem(icon: Icons.favorite_outline, label: 'Favorite', onTap: () {}),
             _buildMenuItem(icon: Icons.privacy_tip_outlined, label: 'Privacy Policy', onTap: () {}),
-            _buildMenuItem(icon: Icons.help_outline, label: 'Help', onTap: () {}),
+            _buildMenuItem(
+              icon: Icons.help_outline,
+              label: 'Help',
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpCenterScreen()));
+              },
+            ),
             _buildMenuItem(
               icon: Icons.delete_outline,
               label: 'Delete Account',
