@@ -43,7 +43,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Last Update: 14/08/2024',
+                'Last Update: 25/03/2026',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -57,7 +57,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
                       Text(
-                        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent pellentesque congue lorem, vel tincidunt tortor placerat a. Proin ac diam quam. Aenean in sagittis magna, ut feugiat diam. Fusce a scelerisque neque, sed accumsan metus.\n\nNunc auctor tortor in dolor luctus, quis euismod urna tincidunt. Aenean arcu metus, bibendum at rhoncus at, volutpat ut lacus. Morbi pellentesque malesuada eros semper ultrices. Vestibulum lobortis enim vel neque auctor, a ultrices ex placerat. Mauris ut lacinia justo, sed suscipit tortor. Nam egestas nulla posuere neque tincidunt porta.',
+                        'HealthEdConnect ("we", "our", or "us") is a health education platform that connects patients with care providers through curated health content including articles, videos, and infographics. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our mobile application.',
                         style: TextStyle(
                           fontSize: 15,
                           height: 1.45,
@@ -65,38 +65,143 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 28),
-                      Text(
-                        'Terms & Conditions',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF3568FF),
-                        ),
-                      ),
+                      _SectionHeading(text: 'Information We Collect'),
                       SizedBox(height: 18),
                       _NumberedPolicyItem(
                         index: 1,
                         text:
-                            'Ut lacinia justo sit amet lorem sodales accumsan. Proin malesuada eleifend fermentum. Donec condimentum, nunc at rhoncus faucibus, ex nisi laoreet ipsum, eu pharetra eros est vitae orci. Morbi quis rhoncus mi. Nullam lacinia ornare accumsan. Duis laoreet, ex eget rutrum pharetra, lectus nisl posuere risus, vel facilisis nisl tellus ac turpis.',
+                            'Account Information: When you create an account, we collect your name, email address, and role (patient or care provider). Care providers may also provide a specialization, phone number, and date of birth.',
                       ),
                       SizedBox(height: 18),
                       _NumberedPolicyItem(
                         index: 2,
                         text:
-                            'Ut lacinia justo sit amet lorem sodales accumsan. Proin malesuada eleifend fermentum. Donec condimentum, nunc at rhoncus faucibus, ex nisi laoreet ipsum, eu pharetra eros est vitae orci. Morbi quis rhoncus mi. Nullam lacinia ornare accumsan. Duis laoreet, ex eget rutrum pharetra, lectus nisl posuere risus, vel facilisis nisl tellus.',
+                            'Authentication Data: We use Firebase Authentication to manage sign-in via email/password or Google Sign-In. Passwords are handled securely by Firebase and are never stored directly by our application.',
                       ),
                       SizedBox(height: 18),
                       _NumberedPolicyItem(
                         index: 3,
                         text:
-                            'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent pellentesque congue lorem, vel tincidunt tortor placerat a. Proin ac diam quam. Aenean in sagittis magna, ut feugiat diam.',
+                            'User-Generated Content: Care providers who create health content (articles, videos, or infographics) have their author name, specialization, and uploaded media stored in our database and cloud storage.',
                       ),
                       SizedBox(height: 18),
                       _NumberedPolicyItem(
                         index: 4,
                         text:
-                            'Nunc auctor tortor in dolor luctus, quis euismod urna tincidunt. Aenean arcu metus, bibendum at rhoncus at, volutpat ut lacus. Morbi pellentesque malesuada eros semper ultrices. Vestibulum lobortis enim vel neque auctor, a ultrices ex placerat. Mauris ut lacinia justo, sed suscipit tortor. Nam egestas nulla posuere neque.',
+                            'Device Data: We store your bookmarked content preferences locally on your device using shared preferences. This data is not transmitted to our servers.',
                       ),
+                      SizedBox(height: 28),
+                      _SectionHeading(text: 'How We Use Your Information'),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 1,
+                        text:
+                            'To provide and personalize the HealthEdConnect experience, including displaying trending, recommended, and latest health education content tailored to your interests.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 2,
+                        text:
+                            'To authenticate your identity, manage your account, and enable role-based features such as content creation for care providers.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 3,
+                        text:
+                            'To facilitate communication between patients and care providers through the platform, and to display provider profiles to patients seeking health education resources.',
+                      ),
+                      SizedBox(height: 28),
+                      _SectionHeading(text: 'Data Storage & Security'),
+                      SizedBox(height: 18),
+                      Text(
+                        'Your data is stored securely using Google Firebase services, including Cloud Firestore for user profiles and content, and Firebase Storage for uploaded images and videos. We implement industry-standard security measures to protect your personal information from unauthorized access, alteration, or disclosure. Your personal health information is encrypted and never shared with third parties without your explicit consent.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.45,
+                          color: Color(0xFF666C7A),
+                        ),
+                      ),
+                      SizedBox(height: 28),
+                      _SectionHeading(text: 'Third-Party Services'),
+                      SizedBox(height: 18),
+                      Text(
+                        'HealthEdConnect integrates the following third-party services to deliver its functionality. Each service has its own privacy policy governing the use of your information:',
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.45,
+                          color: Color(0xFF666C7A),
+                        ),
+                      ),
+                      SizedBox(height: 12),
+                      _NumberedPolicyItem(
+                        index: 1,
+                        text:
+                            'Google Firebase (Authentication, Cloud Firestore, Cloud Storage) — for account management, data storage, and media hosting.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 2,
+                        text:
+                            'Google Sign-In — for convenient account creation and login for patients.',
+                      ),
+                      SizedBox(height: 28),
+                      _SectionHeading(text: 'Your Rights'),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 1,
+                        text:
+                            'You may access, update, or correct your personal information at any time through your profile settings within the app.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 2,
+                        text:
+                            'You may delete your account at any time. Upon deletion, your personal data and any content you have created will be permanently removed from our systems.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 3,
+                        text:
+                            'You may withdraw consent for data processing at any time by contacting us or deleting your account. This will not affect the lawfulness of processing carried out prior to withdrawal.',
+                      ),
+                      SizedBox(height: 28),
+                      _SectionHeading(text: 'Terms & Conditions'),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 1,
+                        text:
+                            'By using HealthEdConnect, you agree to use the platform solely for accessing and sharing legitimate health education content. You must not upload misleading, harmful, or false medical information.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 2,
+                        text:
+                            'Content published by care providers is for educational purposes only and does not constitute medical advice, diagnosis, or treatment. Users should consult a qualified healthcare professional for medical concerns.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 3,
+                        text:
+                            'You are responsible for maintaining the confidentiality of your account credentials. Any activity that occurs under your account is your responsibility.',
+                      ),
+                      SizedBox(height: 18),
+                      _NumberedPolicyItem(
+                        index: 4,
+                        text:
+                            'We reserve the right to remove content or suspend accounts that violate these terms, including content that is offensive, infringes on intellectual property rights, or poses a risk to user safety.',
+                      ),
+                      SizedBox(height: 28),
+                      _SectionHeading(text: 'Contact Us'),
+                      SizedBox(height: 18),
+                      Text(
+                        'If you have any questions or concerns about this Privacy Policy or our data practices, please contact us through the Help & Support section within the app.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.45,
+                          color: Color(0xFF666C7A),
+                        ),
+                      ),
+                      SizedBox(height: 32),
                     ],
                   ),
                 ),
@@ -104,6 +209,24 @@ class PrivacyPolicyScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF3568FF),
       ),
     );
   }
