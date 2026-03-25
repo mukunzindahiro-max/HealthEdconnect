@@ -20,24 +20,22 @@ class NotificationScreen extends StatelessWidget {
   icon: Icons.event_repeat_outlined,
 ),
         _NotificationItem(
-          title: 'Medical Notes',
-          description:
-              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-          time: '3 H',
-          icon: Icons.description_outlined,
-        ),
+  title: 'Doctor\'s Notes',
+  description: 'Your physician has documented clinical observations from your recent visit. Access your records.',
+  time: '3 H',
+  icon: Icons.description_outlined,
+),
       ],
     ),
-    _NotificationSection(
-      title: 'Yesterday',
-      items: [
-        _NotificationItem(
-          title: 'Scheduled Appointment',
-          description:
-              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-          time: '1 D',
-          icon: Icons.calendar_today_outlined,
-        ),
+    __NotificationSection(
+  title: 'Yesterday',
+  items: [
+    _NotificationItem(
+      title: 'Visit Summary',
+      description: 'Your medical visit yesterday has been documented. View the summary and recommendations.',
+      time: '1 D',
+      icon: Icons.calendar_today_outlined,
+    ),
       ],
     ),
     _NotificationSection(
