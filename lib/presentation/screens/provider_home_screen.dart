@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../utils/image_utils.dart';
 import 'my_profile_screen.dart';
 import 'notification_screen.dart';
@@ -336,13 +337,15 @@ class _AppointmentsTab extends StatelessWidget {
   }
 }
 
-class _HeaderNotificationButton extends StatelessWidget {
+class _HeaderNotificationButton extends ConsumerWidget {
   const _HeaderNotificationButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadCountProvider);
+
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: onTap,
@@ -361,18 +364,26 @@ class _HeaderNotificationButton extends StatelessWidget {
               color: Color(0xFF4A55A2),
             ),
           ),
-          Positioned(
-            top: 10,
-            right: 10,
-            child: Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: Color(0xFF3568FF),
-                shape: BoxShape.circle,
+          if (unread > 0)
+            Positioned(
+              top: 2,
+              right: 2,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  unread > 9 ? '9+' : '$unread',
+                  style: const TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

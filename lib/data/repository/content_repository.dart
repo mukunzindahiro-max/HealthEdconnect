@@ -34,7 +34,7 @@ class ContentRepository {
     return 'data:$mimeType;base64,${base64Encode(bytes)}';
   }
 
-  Future<void> createPost({
+  Future<String> createPost({
     required String title,
     required String category,
     required String body,
@@ -54,7 +54,7 @@ class ContentRepository {
       imageUrl = _bytesToDataUri(imageBytes, 'image/jpeg');
     }
 
-    await _dataProvider.createPost({
+    final docRef = await _dataProvider.createPost({
       'title': title,
       'category': category,
       'body': body,
@@ -68,6 +68,7 @@ class ContentRepository {
       'likeCount': 0,
       'likedBy': [],
     });
+    return docRef.id;
   }
 
   Future<void> updatePost({

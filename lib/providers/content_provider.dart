@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/repository/content_repository.dart';
@@ -42,6 +43,9 @@ final bookmarkIdsProvider =
     NotifierProvider<BookmarkNotifier, Set<String>>(BookmarkNotifier.new);
 
 class BookmarkNotifier extends Notifier<Set<String>> {
+  static final _bookmarksCol =
+      FirebaseFirestore.instance.collection('bookmarks');
+
   @override
   Set<String> build() {
     final authState = ref.watch(authStateProvider);
@@ -60,20 +64,52 @@ class BookmarkNotifier extends Notifier<Set<String>> {
     final prefs = await SharedPreferences.getInstance();
     final list = prefs.getStringList(_key(uid)) ?? [];
     state = list.toSet();
+    _syncToFirestore(uid, list);
   }
 
-  Future<void> toggle(String postId) async {
+  Future<void> _syncToFirestore(String uid, List<String> postIds) async {
+    if (postIds.isEmpty) return;
+    final existing = await _bookmarksCol.where('userId', isEqualTo: uid).get();
+    final existingPostIds =
+        existing.docs.map((d) => d.data()['postId'] as String).toSet();
+
+    final postsCol = FirebaseFirestore.instance.collection('posts');
+    for (final postId in postIds) {
+      if (existingPostIds.contains(postId)) continue;
+      final postDoc = await postsCol.doc(postId).get();
+      if (postDoc.exists) {
+        _addFirestoreBookmark(uid, postId, postDoc.data()?['authorId'] ?? '');
+      }
+    }
+  }
+
+  Future<void> toggle(String postId, {required String authorId}) async {
     final uid = _currentUid;
     if (uid == null) return;
     final prefs = await SharedPreferences.getInstance();
     final updated = Set<String>.from(state);
     if (updated.contains(postId)) {
       updated.remove(postId);
+      _removeFirestoreBookmark(uid, postId);
     } else {
       updated.add(postId);
+      _addFirestoreBookmark(uid, postId, authorId);
     }
     await prefs.setStringList(_key(uid), updated.toList());
     state = updated;
+  }
+
+  void _addFirestoreBookmark(
+      String userId, String postId, String authorId) {
+    _bookmarksCol.doc('${userId}_$postId').set({
+      'userId': userId,
+      'postId': postId,
+      'authorId': authorId,
+    });
+  }
+
+  void _removeFirestoreBookmark(String userId, String postId) {
+    _bookmarksCol.doc('${userId}_$postId').delete();
   }
 
   bool isBookmarked(String postId) => state.contains(postId);

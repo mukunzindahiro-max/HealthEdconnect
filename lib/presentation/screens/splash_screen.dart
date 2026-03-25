@@ -63,44 +63,54 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
+      backgroundColor: const Color(0xFF2D7BF6),
+      body: SizedBox.expand(
         child: FadeTransition(
           opacity: _fadeIn,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
+              const Spacer(flex: 3),
+              Image.asset(
+                'assets/images/health-connect-logo 1.png',
+                width: 160,
+                height: 160,
+              ),
+              const SizedBox(height: 32),
+              const Text(
                 'Health',
                 style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black,
+                  fontSize: 36,
+                  fontWeight: FontWeight.w300,
+                  color: Colors.white,
+                  height: 1.2,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const Text(
+                'Connect',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w300,
+                  color: Colors.white,
+                  height: 1.2,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const Spacer(flex: 2),
+              Text(
+                'Bridging Care And Technology',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white.withValues(alpha: 0.8),
                   letterSpacing: 0.5,
                 ),
               ),
-              Text(
-                'HeathedConnect',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 100),
-              Text(
-                'HDConnect',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
-              ),
+              const SizedBox(height: 48),
             ],
           ),
         ),
