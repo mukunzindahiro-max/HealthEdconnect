@@ -11,8 +11,10 @@ class ContentModel {
   final String authorId;
   final String authorName;
   final String? authorSpecialization;
+  final String? authorProfileImageUrl;
   final DateTime createdAt;
   final int likeCount;
+  final List<String> likedBy;
 
   const ContentModel({
     required this.id,
@@ -25,8 +27,10 @@ class ContentModel {
     required this.authorId,
     required this.authorName,
     this.authorSpecialization,
+    this.authorProfileImageUrl,
     required this.createdAt,
     this.likeCount = 0,
+    this.likedBy = const [],
   });
 
   factory ContentModel.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -42,8 +46,10 @@ class ContentModel {
       authorId: map['authorId'] ?? '',
       authorName: map['authorName'] ?? '',
       authorSpecialization: map['authorSpecialization'],
+      authorProfileImageUrl: map['authorProfileImageUrl'],
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       likeCount: map['likeCount'] ?? 0,
+      likedBy: List<String>.from(map['likedBy'] ?? []),
     );
   }
 
@@ -58,10 +64,14 @@ class ContentModel {
       'authorId': authorId,
       'authorName': authorName,
       if (authorSpecialization != null) 'authorSpecialization': authorSpecialization,
+      if (authorProfileImageUrl != null) 'authorProfileImageUrl': authorProfileImageUrl,
       'createdAt': FieldValue.serverTimestamp(),
       'likeCount': likeCount,
+      'likedBy': likedBy,
     };
   }
+
+  bool isLikedBy(String uid) => likedBy.contains(uid);
 
   String get timeAgo {
     final diff = DateTime.now().difference(createdAt);

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/content_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/content_provider.dart';
+import '../../utils/image_utils.dart';
 import 'bookmark_screen.dart';
 import 'content_creation_screen.dart';
+import 'content_detail_screen.dart';
 import 'my_profile_screen.dart';
 import 'notification_screen.dart';
 
@@ -34,29 +36,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final List<Widget> pages;
     if (isProvider) {
       pages = [
-        _HomeFeedPage(userName: userData?.name),
+        _HomeFeedPage(
+            userName: userData?.name,
+            profileImageUrl: userData?.profileImageUrl),
         const _SearchPage(),
         ContentCreationScreen(
           authorId: userData!.uid,
           authorName: userData.name,
           authorSpecialization: userData.specialization,
+          authorProfileImageUrl: userData.profileImageUrl,
         ),
         const BookmarkScreen(),
         MyProfileScreen(
           name: userData.name,
           role: userData.role,
           specialization: userData.specialization,
+          profileImageUrl: userData.profileImageUrl,
         ),
       ];
     } else {
       pages = [
-        _HomeFeedPage(userName: userData?.name),
+        _HomeFeedPage(
+            userName: userData?.name,
+            profileImageUrl: userData?.profileImageUrl),
         const _SearchPage(),
         const BookmarkScreen(),
         MyProfileScreen(
           name: userData?.name,
           role: userData?.role,
           specialization: userData?.specialization,
+          profileImageUrl: userData?.profileImageUrl,
         ),
       ];
     }
@@ -135,7 +144,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 // ---------------------------------------------------------------------------
 class _HomeFeedPage extends ConsumerStatefulWidget {
   final String? userName;
-  const _HomeFeedPage({this.userName});
+  final String? profileImageUrl;
+  const _HomeFeedPage({this.userName, this.profileImageUrl});
 
   @override
   ConsumerState<_HomeFeedPage> createState() => _HomeFeedPageState();
@@ -146,6 +156,8 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
   final _feedTabs = ['Trending', 'Recommended', 'Latest'];
   final _searchController = TextEditingController();
   String _searchQuery = '';
+  List<ContentModel>? _cachedRecommended;
+  int _lastRecommendedCount = -1;
 
   @override
   void dispose() {
@@ -160,21 +172,31 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
         sorted.sort((a, b) => b.likeCount.compareTo(a.likeCount));
         break;
       case 1:
-        sorted.shuffle();
-        break;
+        if (_cachedRecommended == null ||
+            _lastRecommendedCount != posts.length) {
+          _cachedRecommended = List<ContentModel>.from(posts)..shuffle();
+          _lastRecommendedCount = posts.length;
+        }
+        return _applySearch(_cachedRecommended!);
       case 2:
       default:
         sorted.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     }
+    return _applySearch(sorted);
+  }
+
+  List<ContentModel> _applySearch(List<ContentModel> posts) {
     if (_searchQuery.isNotEmpty) {
       final q = _searchQuery.toLowerCase();
-      return sorted.where((p) =>
-          p.title.toLowerCase().contains(q) ||
-          p.body.toLowerCase().contains(q) ||
-          p.authorName.toLowerCase().contains(q) ||
-          p.category.toLowerCase().contains(q)).toList();
+      return posts
+          .where((p) =>
+              p.title.toLowerCase().contains(q) ||
+              p.body.toLowerCase().contains(q) ||
+              p.authorName.toLowerCase().contains(q) ||
+              p.category.toLowerCase().contains(q))
+          .toList();
     }
-    return sorted;
+    return posts;
   }
 
   @override
@@ -188,7 +210,8 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
           _buildAppBar(),
           Expanded(
             child: postsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator(color: _blue)),
+              loading: () => const Center(
+                  child: CircularProgressIndicator(color: _blue)),
               error: (e, _) => Center(child: Text('Error: $e')),
               data: (posts) {
                 final sorted = _sortPosts(posts);
@@ -210,7 +233,8 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
                         padding: EdgeInsets.only(top: 60),
                         child: Center(
                           child: Text('No content yet',
-                              style: TextStyle(color: Colors.grey, fontSize: 16)),
+                              style:
+                                  TextStyle(color: Colors.grey, fontSize: 16)),
                         ),
                       )
                     else
@@ -242,7 +266,8 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                    MaterialPageRoute(
+                        builder: (_) => const NotificationScreen()),
                   );
                 },
               ),
@@ -250,7 +275,11 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
               CircleAvatar(
                 radius: 20,
                 backgroundColor: Colors.grey.shade200,
-                child: const Icon(Icons.person, color: Colors.grey, size: 22),
+                backgroundImage:
+                    imageProviderFromUrl(widget.profileImageUrl),
+                child: widget.profileImageUrl == null
+                    ? const Icon(Icons.person, color: Colors.grey, size: 22)
+                    : null,
               ),
             ],
           ),
@@ -268,10 +297,13 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
               onChanged: (v) => setState(() => _searchQuery = v),
               decoration: InputDecoration(
                 hintText: 'Search',
-                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                prefixIcon: Icon(Icons.search, color: Colors.grey.shade400),
+                hintStyle:
+                    TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                prefixIcon:
+                    Icon(Icons.search, color: Colors.grey.shade400),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
@@ -325,6 +357,7 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final p = providers[index];
+          final profileImg = p['profileImageUrl'] as String?;
           return SizedBox(
             width: 110,
             child: Column(
@@ -332,7 +365,11 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
                 CircleAvatar(
                   radius: 42,
                   backgroundColor: Colors.grey.shade200,
-                  child: const Icon(Icons.person, size: 40, color: Colors.grey),
+                  backgroundImage: imageProviderFromUrl(profileImg),
+                  child: profileImg == null
+                      ? const Icon(Icons.person,
+                          size: 40, color: Colors.grey)
+                      : null,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -340,7 +377,8 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600),
                 ),
                 if (p['specialization'] != null)
                   Text(
@@ -348,7 +386,8 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                    style: TextStyle(
+                        fontSize: 10, color: Colors.grey.shade500),
                   ),
               ],
             ),
@@ -364,17 +403,22 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
               color: _blue,
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Text('Articles',
-                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)),
           ),
           const SizedBox(width: 10),
           const Spacer(),
-          Icon(Icons.bookmark_border, color: Colors.grey.shade500, size: 22),
+          Icon(Icons.bookmark_border,
+              color: Colors.grey.shade500, size: 22),
           const SizedBox(width: 12),
           Icon(Icons.tune, color: Colors.grey.shade500, size: 22),
         ],
@@ -409,11 +453,13 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
     var filtered = List<ContentModel>.from(posts);
     if (_query.isNotEmpty) {
       final q = _query.toLowerCase();
-      filtered = filtered.where((p) =>
-          p.title.toLowerCase().contains(q) ||
-          p.body.toLowerCase().contains(q) ||
-          p.authorName.toLowerCase().contains(q) ||
-          p.category.toLowerCase().contains(q)).toList();
+      filtered = filtered
+          .where((p) =>
+              p.title.toLowerCase().contains(q) ||
+              p.body.toLowerCase().contains(q) ||
+              p.authorName.toLowerCase().contains(q) ||
+              p.category.toLowerCase().contains(q))
+          .toList();
     }
     switch (_tab) {
       case 2:
@@ -437,10 +483,11 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Column(
               children: [
-                Row(
+                const Row(
                   children: [
-                    const Text('HealthConnect',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    Text('HealthConnect',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w700)),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -454,10 +501,13 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
                     onChanged: (v) => setState(() => _query = v),
                     decoration: InputDecoration(
                       hintText: 'Search',
-                      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                      prefixIcon: Icon(Icons.search, color: Colors.grey.shade400),
+                      hintStyle: TextStyle(
+                          color: Colors.grey.shade400, fontSize: 14),
+                      prefixIcon:
+                          Icon(Icons.search, color: Colors.grey.shade400),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      contentPadding:
+                          const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
@@ -469,20 +519,27 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
           ),
           Expanded(
             child: postsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator(color: _blue)),
+              loading: () => const Center(
+                  child: CircularProgressIndicator(color: _blue)),
               error: (e, _) => Center(child: Text('Error: $e')),
               data: (posts) {
                 final filtered = _filter(posts);
                 if (filtered.isEmpty) {
                   return Center(
-                    child: Text(_query.isEmpty ? 'Search for health content' : 'No results found',
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
+                    child: Text(
+                        _query.isEmpty
+                            ? 'Search for health content'
+                            : 'No results found',
+                        style: TextStyle(
+                            color: Colors.grey.shade500, fontSize: 15)),
                   );
                 }
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 0, vertical: 4),
                   itemCount: filtered.length,
-                  itemBuilder: (_, i) => ContentCard(post: filtered[i]),
+                  itemBuilder: (_, i) =>
+                      ContentCard(post: filtered[i]),
                 );
               },
             ),
@@ -512,7 +569,8 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  height: 2, width: 40,
+                  height: 2,
+                  width: 40,
                   color: active ? _blue : Colors.transparent,
                 ),
               ],
@@ -536,103 +594,133 @@ class ContentCard extends ConsumerWidget {
     final bookmarks = ref.watch(bookmarkIdsProvider);
     final isBookmarked = bookmarks.contains(post.id);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: post.imageUrl != null
-                ? Image.network(
-                    post.imageUrl!,
-                    width: 90,
-                    height: 90,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _placeholderThumb(),
-                  )
-                : _placeholderThumb(),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        post.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2D3142),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => ContentDetailScreen(post: post)),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withValues(alpha: 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: post.imageUrl != null
+                  ? buildImageFromUrl(
+                      post.imageUrl!,
+                      width: 90,
+                      height: 90,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _placeholderThumb(),
+                    )
+                  : _placeholderThumb(),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          post.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2D3142),
+                          ),
                         ),
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: () => ref.read(bookmarkIdsProvider.notifier).toggle(post.id),
-                      child: Icon(
-                        isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                        color: isBookmarked ? _blue : Colors.grey.shade400,
-                        size: 22,
+                      GestureDetector(
+                        onTap: () => ref
+                            .read(bookmarkIdsProvider.notifier)
+                            .toggle(post.id),
+                        child: Icon(
+                          isBookmarked
+                              ? Icons.bookmark
+                              : Icons.bookmark_border,
+                          color: isBookmarked
+                              ? _blue
+                              : Colors.grey.shade400,
+                          size: 22,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  post.body,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.4),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 10,
-                      backgroundColor: Colors.grey.shade300,
-                      child: const Icon(Icons.person, size: 12, color: Colors.white),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        post.authorName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    post.body,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                        height: 1.4),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 10,
+                        backgroundColor: Colors.grey.shade300,
+                        backgroundImage: imageProviderFromUrl(
+                            post.authorProfileImageUrl),
+                        child: post.authorProfileImageUrl == null
+                            ? const Icon(Icons.person,
+                                size: 12, color: Colors.white)
+                            : null,
                       ),
-                    ),
-                    Text(post.timeAgo,
-                        style: TextStyle(fontSize: 11, color: Colors.grey.shade400)),
-                    const SizedBox(width: 10),
-                    Icon(Icons.favorite, size: 14, color: Colors.red.shade300),
-                    const SizedBox(width: 3),
-                    Text(post.likesFormatted,
-                        style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          post.authorName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade600),
+                        ),
+                      ),
+                      Text(post.timeAgo,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade400)),
+                      const SizedBox(width: 10),
+                      Icon(Icons.favorite,
+                          size: 14, color: Colors.red.shade300),
+                      const SizedBox(width: 3),
+                      Text(post.likesFormatted,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade500)),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
