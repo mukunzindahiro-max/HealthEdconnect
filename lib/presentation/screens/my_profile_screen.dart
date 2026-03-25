@@ -4,6 +4,8 @@ import '../../providers/auth_provider.dart';
 import 'edit_profile_screen.dart';
 import 'help_faq_screen.dart';
 import 'login_screen.dart';
+import 'notification_screen.dart';
+import 'privacy_policy_screen.dart';
 
 class MyProfileScreen extends ConsumerWidget {
   final String? name;
@@ -28,13 +30,28 @@ class MyProfileScreen extends ConsumerWidget {
         child: Column(
           children: [
             const SizedBox(height: 8),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Center(
-                child: Text(
-                  'My Profile',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.black),
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  const SizedBox(width: 40),
+                  const Expanded(
+                    child: Center(
+                      child: Text(
+                        'My Profile',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.black),
+                      ),
+                    ),
+                  ),
+                  _HeaderNotificationButton(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const NotificationScreen()),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 20),
@@ -87,7 +104,16 @@ class MyProfileScreen extends ConsumerWidget {
               },
             ),
             _buildMenuItem(icon: Icons.favorite_outline, label: 'Favorite', onTap: () {}),
-            _buildMenuItem(icon: Icons.privacy_tip_outlined, label: 'Privacy Policy', onTap: () {}),
+            _buildMenuItem(
+              icon: Icons.privacy_tip_outlined,
+              label: 'Privacy Policy',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+                );
+              },
+            ),
             _buildMenuItem(
               icon: Icons.help_outline,
               label: 'Help',
@@ -215,6 +241,49 @@ class MyProfileScreen extends ConsumerWidget {
             if (showArrow) const Icon(Icons.arrow_forward_ios, color: Color(0xFF4A8AF5), size: 18),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HeaderNotificationButton extends StatelessWidget {
+  const _HeaderNotificationButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F6FF),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Icon(
+              Icons.notifications_none_rounded,
+              color: Color(0xFF4A8AF5),
+            ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: Color(0xFF3568FF),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

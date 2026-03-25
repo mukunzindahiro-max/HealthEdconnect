@@ -1,1 +1,29 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"healthconnect-d9b7c","appId":"1:502445806419:android:8e1314f6e156bc7e6007a6","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"healthconnect-d9b7c","appId":"1:502445806419:ios:cd07a0320dec0b646007a6","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"healthconnect-d9b7c","configurations":{"web":"1:502445806419:web:d076c48896b8176d6007a6"}}}}}}
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "healthconnect-d9b7c",
+                    "appId": "1:502445806419:android:8e1314f6e156bc7e6007a6",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "ios": {
+                "default": {
+                    "projectId": "healthconnect-d9b7c",
+                    "appId": "1:502445806419:ios:cd07a0320dec0b646007a6",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "ios/Runner/GoogleService-Info.plist"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "healthconnect-d9b7c",
+                    "configurations": {
+                        "web": "1:502445806419:web:d076c48896b8176d6007a6"
+                    }
+                }
+            }
+        }
+    }
+}
