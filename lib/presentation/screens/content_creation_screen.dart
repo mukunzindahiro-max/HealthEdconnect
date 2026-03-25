@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../providers/content_provider.dart';
+import '../../providers/notification_provider.dart';
 
 const _blue = Color(0xFF4A6CF7);
 
@@ -205,7 +206,7 @@ class _ContentFormState extends ConsumerState<_ContentForm>
 
     try {
       final repo = ref.read(contentRepositoryProvider);
-      await repo.createPost(
+      final newPostId = await repo.createPost(
         title: title,
         category: _selectedCategory!,
         body: body,
@@ -218,6 +219,15 @@ class _ContentFormState extends ConsumerState<_ContentForm>
         imageName: _imageName,
         videoBytes: _videoBytes,
         videoName: _videoName,
+      );
+
+      final notifRepo = ref.read(notificationRepositoryProvider);
+      notifRepo.notifyBookmarkUsers(
+        authorId: widget.authorId,
+        authorName: widget.authorName,
+        authorProfileImageUrl: widget.authorProfileImageUrl,
+        postId: newPostId,
+        postTitle: title,
       );
 
       if (!mounted) return;

@@ -4,6 +4,7 @@ import '../../models/comment_model.dart';
 import '../../models/content_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/content_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../utils/image_utils.dart';
 
 const _blue = Color(0xFF4A6CF7);
@@ -31,8 +32,32 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
   Future<void> _toggleLike() async {
     final user = ref.read(authStateProvider).value;
     if (user == null) return;
+    final userData = ref.read(currentUserDataProvider).value;
+
+    final postsAsync = ref.read(postsStreamProvider);
+    ContentModel? livePost;
+    postsAsync.whenData((posts) {
+      try {
+        livePost = posts.firstWhere((p) => p.id == widget.post.id);
+      } catch (_) {}
+    });
+    final post = livePost ?? widget.post;
+    final wasLiked = post.isLikedBy(user.uid);
+
     final repo = ref.read(contentRepositoryProvider);
     await repo.toggleLike(widget.post.id, user.uid);
+
+    if (!wasLiked) {
+      final notifRepo = ref.read(notificationRepositoryProvider);
+      notifRepo.sendLikeNotification(
+        recipientId: widget.post.authorId,
+        senderId: user.uid,
+        senderName: userData?.name ?? user.displayName ?? 'User',
+        senderProfileImageUrl: userData?.profileImageUrl,
+        postId: widget.post.id,
+        postTitle: widget.post.title,
+      );
+    }
   }
 
   Future<void> _addComment() async {
@@ -47,14 +72,26 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
     setState(() => _sendingComment = true);
 
     try {
+      final senderName = userData?.name ?? user.displayName ?? 'User';
       final repo = ref.read(contentRepositoryProvider);
       await repo.addComment(
         postId: widget.post.id,
         authorId: user.uid,
-        authorName: userData?.name ?? user.displayName ?? 'User',
+        authorName: senderName,
         authorProfileImageUrl: userData?.profileImageUrl,
         text: text,
       );
+
+      final notifRepo = ref.read(notificationRepositoryProvider);
+      notifRepo.sendCommentNotification(
+        recipientId: widget.post.authorId,
+        senderId: user.uid,
+        senderName: senderName,
+        senderProfileImageUrl: userData?.profileImageUrl,
+        postId: widget.post.id,
+        postTitle: widget.post.title,
+      );
+
       _commentController.clear();
       if (!mounted) return;
       FocusScope.of(context).unfocus();
@@ -291,8 +328,9 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
               }),
               const Spacer(),
               GestureDetector(
-                onTap: () =>
-                    ref.read(bookmarkIdsProvider.notifier).toggle(widget.post.id),
+                onTap: () => ref
+                    .read(bookmarkIdsProvider.notifier)
+                    .toggle(widget.post.id, authorId: widget.post.authorId),
                 child: Consumer(builder: (context, ref, _) {
                   final bookmarks = ref.watch(bookmarkIdsProvider);
                   final isBookmarked = bookmarks.contains(widget.post.id);
