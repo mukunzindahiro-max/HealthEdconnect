@@ -8,19 +8,17 @@ class NotificationScreen extends StatelessWidget {
       title: 'Today',
       items: [
         _NotificationItem(
-          title: 'Scheduled Appointment',
-          description:
-              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-          time: '2 M',
-          icon: Icons.calendar_today_outlined,
-        ),
+  title: 'Upcoming Appointment',
+  description: 'You have an appointment scheduled. Remember to bring your ID and any relevant medical records.',
+  time: '2 M',
+  icon: Icons.calendar_today_outlined,
+),
         _NotificationItem(
-          title: 'Scheduled Change',
-          description:
-              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-          time: '2 H',
-          icon: Icons.event_repeat_outlined,
-        ),
+  title: 'Appointment Rescheduled',
+  description: 'Your appointment time has been changed. Check your calendar for the new schedule.',
+  time: '2 H',
+  icon: Icons.event_repeat_outlined,
+),
         _NotificationItem(
           title: 'Medical Notes',
           description:
