@@ -75,7 +75,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Welcome To',
+                'Health',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
