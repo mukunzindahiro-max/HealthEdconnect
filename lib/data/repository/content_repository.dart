@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../models/comment_model.dart';
 import '../../models/content_model.dart';
 import '../data_provider/content_data_provider.dart';
 
@@ -19,6 +21,19 @@ class ContentRepository {
         snapshot.docs.map((doc) => ContentModel.fromDoc(doc)).toList());
   }
 
+  Stream<List<ContentModel>> postsByAuthorStream(String authorId) {
+    return _dataProvider.postsByAuthorStream(authorId).map((snapshot) {
+      final posts =
+          snapshot.docs.map((doc) => ContentModel.fromDoc(doc)).toList();
+      posts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return posts;
+    });
+  }
+
+  String _bytesToDataUri(Uint8List bytes, String mimeType) {
+    return 'data:$mimeType;base64,${base64Encode(bytes)}';
+  }
+
   Future<void> createPost({
     required String title,
     required String category,
@@ -27,38 +42,16 @@ class ContentRepository {
     required String authorId,
     required String authorName,
     String? authorSpecialization,
+    String? authorProfileImageUrl,
     Uint8List? imageBytes,
     String? imageName,
     Uint8List? videoBytes,
     String? videoName,
   }) async {
     String? imageUrl;
-    String? videoUrl;
-
-    final ts = DateTime.now().millisecondsSinceEpoch;
 
     if (imageBytes != null && imageName != null) {
-      try {
-        imageUrl = await _dataProvider.uploadFile(
-          'posts/images/${ts}_$imageName',
-          imageBytes,
-          'image/jpeg',
-        );
-      } catch (_) {
-        // Storage not enabled — post will be created without the image
-      }
-    }
-
-    if (videoBytes != null && videoName != null) {
-      try {
-        videoUrl = await _dataProvider.uploadFile(
-          'posts/videos/${ts}_$videoName',
-          videoBytes,
-          'video/mp4',
-        );
-      } catch (_) {
-        // Storage not enabled — post will be created without the video
-      }
+      imageUrl = _bytesToDataUri(imageBytes, 'image/jpeg');
     }
 
     await _dataProvider.createPost({
@@ -67,12 +60,13 @@ class ContentRepository {
       'body': body,
       'type': type,
       'imageUrl': imageUrl,
-      'videoUrl': videoUrl,
       'authorId': authorId,
       'authorName': authorName,
       'authorSpecialization': authorSpecialization,
+      'authorProfileImageUrl': authorProfileImageUrl,
       'createdAt': FieldValue.serverTimestamp(),
       'likeCount': 0,
+      'likedBy': [],
     });
   }
 
@@ -86,39 +80,52 @@ class ContentRepository {
     String? oldImageUrl,
     String? oldVideoUrl,
   }) async {
-    final ts = DateTime.now().millisecondsSinceEpoch;
-
     if (newImageBytes != null && newImageName != null) {
-      if (oldImageUrl != null) await _dataProvider.deleteFile(oldImageUrl);
-      data['imageUrl'] = await _dataProvider.uploadFile(
-        'posts/images/${ts}_$newImageName',
-        newImageBytes,
-        'image/jpeg',
-      );
-    }
-
-    if (newVideoBytes != null && newVideoName != null) {
-      if (oldVideoUrl != null) await _dataProvider.deleteFile(oldVideoUrl);
-      data['videoUrl'] = await _dataProvider.uploadFile(
-        'posts/videos/${ts}_$newVideoName',
-        newVideoBytes,
-        'video/mp4',
-      );
+      data['imageUrl'] = _bytesToDataUri(newImageBytes, 'image/jpeg');
     }
 
     await _dataProvider.updatePost(id, data);
   }
 
-  Future<void> deletePost(String id, {String? imageUrl, String? videoUrl}) async {
-    if (imageUrl != null) await _dataProvider.deleteFile(imageUrl);
-    if (videoUrl != null) await _dataProvider.deleteFile(videoUrl);
+  Future<void> deletePost(String id,
+      {String? imageUrl, String? videoUrl}) async {
     await _dataProvider.deletePost(id);
   }
 
-  Future<void> likePost(String postId) => _dataProvider.likePost(postId);
+  Future<void> toggleLike(String postId, String userId) =>
+      _dataProvider.toggleLike(postId, userId);
 
   Future<List<Map<String, dynamic>>> getProviders() async {
     final docs = await _dataProvider.getProviders();
     return docs.map((d) => d.data()).toList();
   }
+
+  // --- Comments ---
+
+  Stream<List<CommentModel>> commentsStream(String postId) {
+    return _dataProvider.commentsStream(postId).map((snapshot) =>
+        snapshot.docs.map((doc) => CommentModel.fromDoc(doc)).toList());
+  }
+
+  Future<void> addComment({
+    required String postId,
+    required String authorId,
+    required String authorName,
+    String? authorProfileImageUrl,
+    required String text,
+  }) {
+    final data = <String, dynamic>{
+      'authorId': authorId,
+      'authorName': authorName,
+      'text': text,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+    if (authorProfileImageUrl != null) {
+      data['authorProfileImageUrl'] = authorProfileImageUrl;
+    }
+    return _dataProvider.addComment(postId, data);
+  }
+
+  Future<void> deleteComment(String postId, String commentId) =>
+      _dataProvider.deleteComment(postId, commentId);
 }

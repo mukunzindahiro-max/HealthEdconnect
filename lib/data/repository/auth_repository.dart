@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/user_model.dart';
@@ -140,6 +142,15 @@ class AuthRepository {
       await _dataProvider.deleteUserData(uid);
     }
     await _dataProvider.deleteAuthAccount();
+  }
+
+  Future<String> uploadProfileImage({
+    required String uid,
+    required Uint8List bytes,
+  }) async {
+    final dataUri = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+    await _dataProvider.updateUserData(uid, {'profileImageUrl': dataUri});
+    return dataUri;
   }
 
   Future<void> sendEmailVerification() => _dataProvider.sendEmailVerification();

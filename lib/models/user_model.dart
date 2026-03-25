@@ -6,6 +6,7 @@ class UserModel {
   final String? specialization;
   final String? phone;
   final String? dateOfBirth;
+  final String? profileImageUrl;
   final DateTime? createdAt;
 
   const UserModel({
@@ -16,6 +17,7 @@ class UserModel {
     this.specialization,
     this.phone,
     this.dateOfBirth,
+    this.profileImageUrl,
     this.createdAt,
   });
 
@@ -28,6 +30,7 @@ class UserModel {
       specialization: map['specialization'],
       phone: map['phone'],
       dateOfBirth: map['dateOfBirth'],
+      profileImageUrl: map['profileImageUrl'],
       createdAt: map['createdAt']?.toDate(),
     );
   }
@@ -41,6 +44,7 @@ class UserModel {
       if (specialization != null) 'specialization': specialization,
       if (phone != null) 'phone': phone,
       if (dateOfBirth != null) 'dateOfBirth': dateOfBirth,
+      if (profileImageUrl != null) 'profileImageUrl': profileImageUrl,
     };
   }
 

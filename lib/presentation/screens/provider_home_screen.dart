@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
+import '../../utils/image_utils.dart';
 import 'my_profile_screen.dart';
 import 'notification_screen.dart';
 
@@ -28,6 +29,7 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
       _ProviderDashboard(
         name: userData?.name,
         specialization: userData?.specialization,
+        profileImageUrl: userData?.profileImageUrl,
       ),
       const _PatientsTab(),
       const _AppointmentsTab(),
@@ -35,6 +37,7 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
         name: userData?.name,
         role: userData?.role,
         specialization: userData?.specialization,
+        profileImageUrl: userData?.profileImageUrl,
       ),
     ];
 
@@ -100,8 +103,9 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
 class _ProviderDashboard extends StatelessWidget {
   final String? name;
   final String? specialization;
+  final String? profileImageUrl;
 
-  const _ProviderDashboard({this.name, this.specialization});
+  const _ProviderDashboard({this.name, this.specialization, this.profileImageUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -146,10 +150,14 @@ class _ProviderDashboard extends StatelessWidget {
                   },
                 ),
                 const SizedBox(width: 12),
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 24,
-                  backgroundColor: Color(0xFFE8E8E8),
-                  child: Icon(Icons.person, color: Colors.grey),
+                  backgroundColor: const Color(0xFFE8E8E8),
+                  backgroundImage:
+                      imageProviderFromUrl(profileImageUrl),
+                  child: profileImageUrl == null
+                      ? const Icon(Icons.person, color: Colors.grey)
+                      : null,
                 ),
               ],
             ),

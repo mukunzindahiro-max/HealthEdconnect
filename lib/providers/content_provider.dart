@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/repository/content_repository.dart';
+import '../models/comment_model.dart';
 import '../models/content_model.dart';
 import 'auth_provider.dart';
 
@@ -17,6 +18,18 @@ final postsByTypeProvider =
     StreamProvider.family<List<ContentModel>, String>((ref, type) {
   final repo = ref.watch(contentRepositoryProvider);
   return repo.postsByTypeStream(type);
+});
+
+final postsByAuthorProvider =
+    StreamProvider.family<List<ContentModel>, String>((ref, authorId) {
+  final repo = ref.watch(contentRepositoryProvider);
+  return repo.postsByAuthorStream(authorId);
+});
+
+final commentsStreamProvider =
+    StreamProvider.family<List<CommentModel>, String>((ref, postId) {
+  final repo = ref.watch(contentRepositoryProvider);
+  return repo.commentsStream(postId);
 });
 
 final providersListProvider =

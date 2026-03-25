@@ -21,12 +21,14 @@ class ContentCreationScreen extends ConsumerStatefulWidget {
   final String authorId;
   final String authorName;
   final String? authorSpecialization;
+  final String? authorProfileImageUrl;
 
   const ContentCreationScreen({
     super.key,
     required this.authorId,
     required this.authorName,
     this.authorSpecialization,
+    this.authorProfileImageUrl,
   });
 
   @override
@@ -99,18 +101,21 @@ class _ContentCreationScreenState extends ConsumerState<ContentCreationScreen>
                   authorId: widget.authorId,
                   authorName: widget.authorName,
                   authorSpecialization: widget.authorSpecialization,
+                  authorProfileImageUrl: widget.authorProfileImageUrl,
                 ),
                 _ContentForm(
                   type: 'video',
                   authorId: widget.authorId,
                   authorName: widget.authorName,
                   authorSpecialization: widget.authorSpecialization,
+                  authorProfileImageUrl: widget.authorProfileImageUrl,
                 ),
                 _ContentForm(
                   type: 'infographic',
                   authorId: widget.authorId,
                   authorName: widget.authorName,
                   authorSpecialization: widget.authorSpecialization,
+                  authorProfileImageUrl: widget.authorProfileImageUrl,
                 ),
               ],
             ),
@@ -126,12 +131,14 @@ class _ContentForm extends ConsumerStatefulWidget {
   final String authorId;
   final String authorName;
   final String? authorSpecialization;
+  final String? authorProfileImageUrl;
 
   const _ContentForm({
     required this.type,
     required this.authorId,
     required this.authorName,
     this.authorSpecialization,
+    this.authorProfileImageUrl,
   });
 
   @override
@@ -161,7 +168,7 @@ class _ContentFormState extends ConsumerState<_ContentForm>
 
   Future<void> _pickImage() async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70, maxWidth: 800);
     if (picked != null) {
       final bytes = await picked.readAsBytes();
       setState(() {
@@ -206,6 +213,7 @@ class _ContentFormState extends ConsumerState<_ContentForm>
         authorId: widget.authorId,
         authorName: widget.authorName,
         authorSpecialization: widget.authorSpecialization,
+        authorProfileImageUrl: widget.authorProfileImageUrl,
         imageBytes: _imageBytes,
         imageName: _imageName,
         videoBytes: _videoBytes,
