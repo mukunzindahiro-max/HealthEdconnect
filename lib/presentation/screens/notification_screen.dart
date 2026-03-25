@@ -39,15 +39,14 @@ class NotificationScreen extends StatelessWidget {
       ],
     ),
     _NotificationSection(
-      title: '15 April',
-      items: [
-        _NotificationItem(
-          title: 'Medical History Update',
-          description:
-              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-          time: '5 D',
-          icon: Icons.receipt_long_outlined,
-        ),
+  title: '15 April',
+  items: [
+    _NotificationItem(
+      title: 'Health Records Updated',
+      description: 'Your medical history has been updated with recent test results and clinical data.',
+      time: '5 D',
+      icon: Icons.receipt_long_outlined,
+    ),
       ],
     ),
   ];
