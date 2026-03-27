@@ -314,8 +314,14 @@ class _ContentFormState extends ConsumerState<_ContentForm>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return SingleChildScrollView(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxW = constraints.maxWidth > 600 ? 540.0 : double.infinity;
+        return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
+      child: Center(
+      child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxW),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -372,6 +378,10 @@ class _ContentFormState extends ConsumerState<_ContentForm>
           const SizedBox(height: 20),
         ],
       ),
+      ),
+      ),
+    );
+      },
     );
   }
 

@@ -680,39 +680,42 @@ class ContentCard extends ConsumerWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-              builder: (_) => ContentDetailScreen(post: post)),
+          PageRouteBuilder(
+            pageBuilder: (_, animation, secondaryAnimation) => FadeTransition(
+              opacity: animation,
+              child: ContentDetailScreen(post: post),
+            ),
+            transitionDuration: const Duration(milliseconds: 300),
+          ),
         );
       },
-      child: Container(
+      child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
+        elevation: 1,
+        shadowColor: Colors.grey.withValues(alpha: 0.15),
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          side: BorderSide(color: Colors.grey.shade200),
         ),
+        child: Padding(
+        padding: const EdgeInsets.all(12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: post.imageUrl != null
-                  ? buildImageFromUrl(
-                      post.imageUrl!,
-                      width: 90,
-                      height: 90,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _placeholderThumb(),
-                    )
-                  : _placeholderThumb(),
+            Hero(
+              tag: 'post_image_${post.id}',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: post.imageUrl != null
+                    ? buildImageFromUrl(
+                        post.imageUrl!,
+                        width: 90,
+                        height: 90,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _placeholderThumb(),
+                      )
+                    : _placeholderThumb(),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -802,6 +805,7 @@ class ContentCard extends ConsumerWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

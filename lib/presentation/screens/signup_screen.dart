@@ -139,8 +139,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxFormWidth = constraints.maxWidth > 600 ? 480.0 : double.infinity;
+            return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Center(
+          child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxFormWidth),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -325,6 +331,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               const SizedBox(height: 24),
             ],
           ),
+          ),
+          ),
+        );
+          },
         ),
       ),
     );
