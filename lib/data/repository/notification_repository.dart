@@ -4,9 +4,13 @@ import '../data_provider/notification_data_provider.dart';
 
 class NotificationRepository {
   final NotificationDataProvider _dataProvider;
+  final FirebaseFirestore _firestore;
 
-  NotificationRepository({NotificationDataProvider? dataProvider})
-      : _dataProvider = dataProvider ?? NotificationDataProvider();
+  NotificationRepository({
+    NotificationDataProvider? dataProvider,
+    FirebaseFirestore? firestore,
+  })  : _dataProvider = dataProvider ?? NotificationDataProvider(),
+        _firestore = firestore ?? FirebaseFirestore.instance;
 
   Stream<List<NotificationModel>> notificationsStream(String recipientId) {
     return _dataProvider.notificationsStream(recipientId).map((snapshot) {
@@ -80,7 +84,7 @@ class NotificationRepository {
     required String postTitle,
   }) async {
     final bookmarksCol =
-        FirebaseFirestore.instance.collection('bookmarks');
+        _firestore.collection('bookmarks');
     final snap =
         await bookmarksCol.where('authorId', isEqualTo: authorId).get();
 
