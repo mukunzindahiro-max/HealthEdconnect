@@ -442,7 +442,19 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
   final _controller = TextEditingController();
   String _query = '';
   int _tab = 0;
+  String? _selectedCategory;
   final _tabs = ['All', 'Category', 'Popular', 'Recents'];
+
+  static const _categories = [
+    'Health & Wellness',
+    'Nutrition',
+    'Mental Health',
+    'Fitness & Exercise',
+    'Chronic Disease',
+    'Preventive Care',
+    'Women\'s Health',
+    'Children\'s Health',
+  ];
 
   @override
   void dispose() {
@@ -463,6 +475,13 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
           .toList();
     }
     switch (_tab) {
+      case 1:
+        if (_selectedCategory != null) {
+          filtered = filtered
+              .where((p) => p.category == _selectedCategory)
+              .toList();
+        }
+        break;
       case 2:
         filtered.sort((a, b) => b.likeCount.compareTo(a.likeCount));
         break;
@@ -514,6 +533,10 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
                 ),
                 const SizedBox(height: 14),
                 _buildTabs(),
+                if (_tab == 1) ...[
+                  const SizedBox(height: 10),
+                  _buildCategoryChips(),
+                ],
                 const SizedBox(height: 10),
               ],
             ),
@@ -546,6 +569,64 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips() {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _categories.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          if (i == 0) {
+            final active = _selectedCategory == null;
+            return GestureDetector(
+              onTap: () => setState(() => _selectedCategory = null),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: active ? _blue : Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Center(
+                  child: Text(
+                    'All',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: active ? Colors.white : Colors.grey.shade600,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+          final cat = _categories[i - 1];
+          final active = _selectedCategory == cat;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedCategory = cat),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: active ? _blue : Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Center(
+                child: Text(
+                  cat,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: active ? Colors.white : Colors.grey.shade600,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

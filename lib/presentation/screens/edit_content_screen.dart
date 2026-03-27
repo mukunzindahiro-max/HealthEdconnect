@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../models/content_model.dart';
 import '../../providers/content_provider.dart';
+import '../../services/ai_service.dart';
 import '../../utils/image_utils.dart';
 
 const _blue = Color(0xFF4A6CF7);
@@ -35,6 +36,7 @@ class _EditContentScreenState extends ConsumerState<EditContentScreen> {
   Uint8List? _newImageBytes;
   String? _newImageName;
   bool _isLoading = false;
+  bool _isGenerating = false;
 
   @override
   void initState() {
@@ -61,6 +63,36 @@ class _EditContentScreenState extends ConsumerState<EditContentScreen> {
         _newImageBytes = bytes;
         _newImageName = picked.name;
       });
+    }
+  }
+
+  Future<void> _generateWithAI() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a title first')),
+      );
+      return;
+    }
+
+    setState(() => _isGenerating = true);
+    try {
+      final content = await AiService.generateContent(
+        title: title,
+        category: _selectedCategory ?? 'Health & Wellness',
+        type: widget.post.type,
+      );
+      if (!mounted) return;
+      setState(() {
+        _bodyController.text = content;
+        _isGenerating = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isGenerating = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('AI generation failed: $e'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -206,8 +238,7 @@ class _EditContentScreenState extends ConsumerState<EditContentScreen> {
                     const SizedBox(height: 14),
                     _buildCategoryDropdown(),
                     const SizedBox(height: 14),
-                    _buildTextField(_bodyController, 'Content body...',
-                        maxLines: 10),
+                    _buildBodyFieldWithAI(),
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,
@@ -311,6 +342,82 @@ class _EditContentScreenState extends ConsumerState<EditContentScreen> {
               style: TextStyle(fontSize: 13, color: Colors.grey.shade400)),
         ],
       ),
+    );
+  }
+
+  Widget _buildBodyFieldWithAI() {
+    return Stack(
+      children: [
+        TextField(
+          controller: _bodyController,
+          maxLines: 10,
+          decoration: InputDecoration(
+            hintText: 'Content body...',
+            hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+            contentPadding: const EdgeInsets.fromLTRB(16, 14, 16, 44),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: _blue, width: 1.5),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 8,
+          bottom: 8,
+          child: GestureDetector(
+            onTap: _isGenerating ? null : _generateWithAI,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF4A6CF7), Color(0xFF7C3AED)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF4A6CF7).withValues(alpha: 0.3),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_isGenerating)
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  else
+                    const Icon(Icons.auto_awesome, color: Colors.white, size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    _isGenerating ? 'Generating...' : 'AI Generate',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
