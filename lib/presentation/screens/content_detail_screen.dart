@@ -150,22 +150,32 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context, post),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  if (post.imageUrl != null) _buildImage(post),
-                  _buildContent(post, isLiked),
-                  const Divider(height: 1),
-                  _buildCommentsSection(commentsAsync, uid),
-                ],
-              ),
-            ),
-            _buildCommentInput(),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxW = constraints.maxWidth > 700 ? 640.0 : double.infinity;
+            return Column(
+              children: [
+                _buildHeader(context, post),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxW),
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          if (post.imageUrl != null) _buildImage(post),
+                          _buildContent(post, isLiked),
+                          const Divider(height: 1),
+                          _buildCommentsSection(commentsAsync, uid),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                _buildCommentInput(),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -202,12 +212,15 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
   }
 
   Widget _buildImage(ContentModel post) {
-    return ClipRRect(
-      child: buildImageFromUrl(
-        post.imageUrl!,
-        width: double.infinity,
-        height: 220,
-        fit: BoxFit.cover,
+    return Hero(
+      tag: 'post_image_${post.id}',
+      child: ClipRRect(
+        child: buildImageFromUrl(
+          post.imageUrl!,
+          width: double.infinity,
+          height: 220,
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }

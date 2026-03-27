@@ -93,8 +93,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Constrain width on large screens / landscape to prevent stretching
+            final maxFormWidth = constraints.maxWidth > 600 ? 480.0 : double.infinity;
+            return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Center(
+          child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxFormWidth),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -271,6 +278,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 24),
             ],
           ),
+          ),
+          ),
+        );
+          },
         ),
       ),
     );

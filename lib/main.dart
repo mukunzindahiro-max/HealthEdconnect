@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'firebase_options.dart';
 import 'presentation/screens/splash_screen.dart';
+import 'providers/settings_provider.dart';
 
 const String _webClientId =
     '502445806419-s3u51jti8re0uo99gbbga83ndl8d49tn.apps.googleusercontent.com';
@@ -18,24 +19,53 @@ void main() async {
   );
   await GoogleSignIn.instance.initialize(
     clientId: kIsWeb ? _webClientId : null,
-    // serverClientId: _webClientId,
   );
   runApp(const ProviderScope(child: HealthEdConnectApp()));
 }
 
-class HealthEdConnectApp extends StatelessWidget {
+class HealthEdConnectApp extends ConsumerWidget {
   const HealthEdConnectApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'HealthEdConnect',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(settings.fontScale),
       ),
-      home: const SplashScreen(),
+      child: MaterialApp(
+        title: 'HealthEdConnect',
+        debugShowCheckedModeBanner: false,
+        themeMode: settings.themeMode,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF4A6CF7),
+            brightness: Brightness.light,
+          ),
+          useMaterial3: true,
+          scaffoldBackgroundColor: Colors.white,
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            elevation: 0,
+          ),
+        ),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF4A6CF7),
+            brightness: Brightness.dark,
+          ),
+          useMaterial3: true,
+          scaffoldBackgroundColor: const Color(0xFF121212),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xFF121212),
+            foregroundColor: Colors.white,
+            elevation: 0,
+          ),
+        ),
+        home: const SplashScreen(),
+      ),
     );
   }
 }

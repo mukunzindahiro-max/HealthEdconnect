@@ -10,6 +10,7 @@ import 'help_faq_screen.dart';
 import 'login_screen.dart';
 import 'notification_screen.dart';
 import 'privacy_policy_screen.dart';
+import 'settings_screen.dart';
 
 const _blue = Color(0xFF4A6CF7);
 
@@ -163,6 +164,17 @@ class MyProfileScreen extends ConsumerWidget {
                           }
                         },
                       ),
+                    _buildMenuItem(
+                      icon: Icons.settings_outlined,
+                      label: 'Settings',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const SettingsScreen()),
+                        );
+                      },
+                    ),
                     _buildMenuItem(
                         icon: Icons.favorite_outline,
                         label: 'Favorite',
@@ -423,22 +435,17 @@ class _MyContentCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
+    return Card(
       margin:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      elevation: 1,
+      shadowColor: Colors.grey.withValues(alpha: 0.15),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        side: BorderSide(color: Colors.grey.shade200),
       ),
+      child: Padding(
+      padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -557,6 +564,7 @@ class _MyContentCard extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
