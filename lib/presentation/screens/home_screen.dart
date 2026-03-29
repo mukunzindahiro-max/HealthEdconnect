@@ -75,12 +75,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _currentIndex = 0;
     }
 
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: pages[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surface,
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withValues(alpha: 0.15),
@@ -170,7 +171,18 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
     final sorted = List<ContentModel>.from(posts);
     switch (_feedTab) {
       case 0:
-        sorted.sort((a, b) => b.likeCount.compareTo(a.likeCount));
+        final authorPostCounts = <String, int>{};
+        for (final p in posts) {
+          authorPostCounts[p.authorId] =
+              (authorPostCounts[p.authorId] ?? 0) + 1;
+        }
+        sorted.sort((a, b) {
+          final aScore =
+              a.likeCount + (authorPostCounts[a.authorId] ?? 0) * 3;
+          final bScore =
+              b.likeCount + (authorPostCounts[b.authorId] ?? 0) * 3;
+          return bScore.compareTo(aScore);
+        });
         break;
       case 1:
         if (_cachedRecommended == null ||
@@ -290,7 +302,7 @@ class _HomeFeedPageState extends ConsumerState<_HomeFeedPage> {
           const SizedBox(height: 10),
           Container(
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
             ),
             child: TextField(
@@ -513,7 +525,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
                 const SizedBox(height: 14),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: TextField(
@@ -588,7 +600,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: active ? _blue : Colors.grey.shade100,
+                  color: active ? _blue : Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Center(
@@ -597,7 +609,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: active ? Colors.white : Colors.grey.shade600,
+                      color: active ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -611,7 +623,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: active ? _blue : Colors.grey.shade100,
+                color: active ? _blue : Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
@@ -620,7 +632,7 @@ class _SearchPageState extends ConsumerState<_SearchPage> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: active ? Colors.white : Colors.grey.shade600,
+                    color: active ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -695,7 +707,7 @@ class ContentCard extends ConsumerWidget {
         shadowColor: Colors.grey.withValues(alpha: 0.15),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.grey.shade200),
+          side: BorderSide(color: Theme.of(context).dividerColor),
         ),
         child: Padding(
         padding: const EdgeInsets.all(12),
@@ -730,10 +742,10 @@ class ContentCard extends ConsumerWidget {
                           post.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF2D3142),
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -851,7 +863,7 @@ class _HeaderNotificationButton extends ConsumerWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F6FF),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(

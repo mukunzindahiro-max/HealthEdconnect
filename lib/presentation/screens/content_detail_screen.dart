@@ -148,7 +148,6 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
     final commentsAsync = ref.watch(commentsStreamProvider(widget.post.id));
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -248,10 +247,10 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
           const SizedBox(height: 14),
           Text(
             post.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF2D3142),
+              color: Theme.of(context).colorScheme.onSurface,
               height: 1.3,
             ),
           ),
@@ -368,12 +367,12 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Comments',
             style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF2D3142)),
+                color: Theme.of(context).colorScheme.onSurface),
           ),
           const SizedBox(height: 12),
           commentsAsync.when(
@@ -473,7 +472,7 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.grey.withValues(alpha: 0.1),
@@ -497,7 +496,7 @@ class _ContentDetailScreenState extends ConsumerState<ContentDetailScreen> {
                   contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 10),
                   filled: true,
-                  fillColor: Colors.grey.shade100,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
                     borderSide: BorderSide.none,

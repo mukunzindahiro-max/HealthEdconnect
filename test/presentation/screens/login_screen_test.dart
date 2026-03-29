@@ -51,7 +51,8 @@ void main() {
 
       await tester.tap(find.text('Log In'));
       await tester.pump();
-      expect(find.text('Please fill in all fields'), findsOneWidget);
+      expect(find.text('Email is required'), findsOneWidget);
+      expect(find.text('Password is required'), findsOneWidget);
     });
 
     testWidgets('shows Or divider and sign up option', (tester) async {
@@ -75,11 +76,11 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'test@test.com');
-      await tester.enterText(find.byType(TextField).last, 'password123');
+      await tester.enterText(find.byType(TextField).last, 'Password1');
       await tester.tap(find.text('Log In'));
       await tester.pumpAndSettle();
 
-      verify(() => mockAuth.signIn(email: 'test@test.com', password: 'password123')).called(1);
+      verify(() => mockAuth.signIn(email: 'test@test.com', password: 'Password1')).called(1);
     });
 
     testWidgets('shows error message on login failure', (tester) async {
@@ -93,7 +94,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'test@test.com');
-      await tester.enterText(find.byType(TextField).last, 'wrong');
+      await tester.enterText(find.byType(TextField).last, 'Wrong1pwd');
       await tester.tap(find.text('Log In'));
       await tester.pumpAndSettle();
 

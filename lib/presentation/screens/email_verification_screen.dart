@@ -105,7 +105,6 @@ class _EmailVerificationScreenState
     final email = repo.currentUser?.email ?? '';
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -135,7 +134,6 @@ class _EmailVerificationScreenState
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black,
                 ),
               ),
               const SizedBox(height: 16),

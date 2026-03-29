@@ -78,7 +78,8 @@ void main() {
       await tester.tap(signUpButton);
       await tester.pump();
 
-      expect(find.text('Please fill in all fields'), findsOneWidget);
+      expect(find.text('Full name is required'), findsOneWidget);
+      expect(find.text('Email is required'), findsOneWidget);
     });
 
     testWidgets('shows error on password mismatch', (tester) async {
@@ -89,8 +90,8 @@ void main() {
 
       await tester.enterText(find.byType(TextField).at(0), 'John');
       await tester.enterText(find.byType(TextField).at(1), 'john@email.com');
-      await tester.enterText(find.byType(TextField).at(2), 'password123');
-      await tester.enterText(find.byType(TextField).at(3), 'different123');
+      await tester.enterText(find.byType(TextField).at(2), 'Password1');
+      await tester.enterText(find.byType(TextField).at(3), 'Different1');
 
       final signUpButton = find.text('Sign Up');
       await tester.ensureVisible(signUpButton);
@@ -109,8 +110,8 @@ void main() {
 
       await tester.enterText(find.byType(TextField).at(0), 'John');
       await tester.enterText(find.byType(TextField).at(1), 'john@email.com');
-      await tester.enterText(find.byType(TextField).at(2), '12345');
-      await tester.enterText(find.byType(TextField).at(3), '12345');
+      await tester.enterText(find.byType(TextField).at(2), 'Ab1');
+      await tester.enterText(find.byType(TextField).at(3), 'Ab1');
 
       final signUpButton = find.text('Sign Up');
       await tester.ensureVisible(signUpButton);
@@ -118,7 +119,7 @@ void main() {
       await tester.tap(signUpButton);
       await tester.pump();
 
-      expect(find.text('Password must be at least 6 characters'),
+      expect(find.text('Must be at least 6 characters'),
           findsOneWidget);
     });
 
@@ -161,8 +162,8 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), 'John');
       await tester.enterText(
           find.byType(TextField).at(1), 'john@example.com');
-      await tester.enterText(find.byType(TextField).at(2), 'password123');
-      await tester.enterText(find.byType(TextField).at(3), 'password123');
+      await tester.enterText(find.byType(TextField).at(2), 'Password1');
+      await tester.enterText(find.byType(TextField).at(3), 'Password1');
 
       final signUpButton = find.text('Sign Up');
       await tester.ensureVisible(signUpButton);

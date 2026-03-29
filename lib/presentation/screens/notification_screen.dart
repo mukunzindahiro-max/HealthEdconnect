@@ -17,7 +17,6 @@ class NotificationScreen extends ConsumerWidget {
     final notificationsAsync = ref.watch(notificationsStreamProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFF),
       body: SafeArea(
         child: Column(
           children: [
@@ -124,7 +123,7 @@ class NotificationScreen extends ConsumerWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [
                     BoxShadow(
@@ -199,7 +198,7 @@ class _SectionChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFD8E3FF),
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Text(
@@ -230,7 +229,7 @@ class _NotificationTile extends ConsumerWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: notification.read
-              ? Colors.white
+              ? Theme.of(context).colorScheme.surface
               : _blue.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(14),
           border: notification.read
@@ -263,8 +262,8 @@ class _NotificationTile extends ConsumerWidget {
                 children: [
                   RichText(
                     text: TextSpan(
-                      style: const TextStyle(
-                          fontSize: 14, color: Color(0xFF2D3142)),
+                      style: TextStyle(
+                          fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
                       children: [
                         TextSpan(
                           text: notification.senderName,

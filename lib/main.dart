@@ -50,6 +50,11 @@ class HealthEdConnectApp extends ConsumerWidget {
             foregroundColor: Colors.black,
             elevation: 0,
           ),
+          cardTheme: CardThemeData(
+            color: Colors.white,
+            elevation: 1,
+          ),
+          dividerColor: Colors.grey.shade200,
         ),
         darkTheme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
@@ -63,6 +68,11 @@ class HealthEdConnectApp extends ConsumerWidget {
             foregroundColor: Colors.white,
             elevation: 0,
           ),
+          cardTheme: const CardThemeData(
+            color: Color(0xFF1E1E1E),
+            elevation: 1,
+          ),
+          dividerColor: const Color(0xFF2C2C2C),
         ),
         home: const SplashScreen(),
       ),

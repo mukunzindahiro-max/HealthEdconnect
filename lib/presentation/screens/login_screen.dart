@@ -19,6 +19,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   bool _isGoogleLoading = false;
+  String? _emailError;
+  String? _passwordError;
+  bool _submitted = false;
 
   @override
   void dispose() {
@@ -27,14 +30,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  String? _validateEmail(String value) {
+    if (value.isEmpty) return 'Email is required';
+    if (!value.contains('@') || !value.contains('.')) {
+      return 'Enter a valid email (must contain @ and .)';
+    }
+    return null;
+  }
+
+  String? _validatePassword(String value) {
+    if (value.isEmpty) return 'Password is required';
+    if (value.length < 6) return 'Password must be at least 6 characters';
+    if (!value.contains(RegExp(r'[A-Z]'))) {
+      return 'Password must contain a capital letter';
+    }
+    if (!value.contains(RegExp(r'[0-9]'))) {
+      return 'Password must contain a number';
+    }
+    return null;
+  }
+
   Future<void> _handleLogin() async {
+    setState(() => _submitted = true);
+
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    if (email.isEmpty || password.isEmpty) {
-      _showError('Please fill in all fields');
-      return;
-    }
+    final emailErr = _validateEmail(email);
+    final passErr = _validatePassword(password);
+
+    setState(() {
+      _emailError = emailErr;
+      _passwordError = passErr;
+    });
+
+    if (emailErr != null || passErr != null) return;
 
     setState(() => _isLoading = true);
 
@@ -91,7 +121,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -112,7 +141,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black,
                   ),
                 ),
               ),
@@ -120,9 +148,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
+                onChanged: (v) {
+                  if (_submitted) {
+                    setState(() => _emailError = _validateEmail(v.trim()));
+                  }
+                },
                 decoration: InputDecoration(
                   hintText: 'Enter E-mail',
                   hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
+                  errorText: _emailError,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -136,15 +170,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Color(0xFF4A55A2), width: 2),
                   ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
               TextField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
+                onChanged: (v) {
+                  if (_submitted) {
+                    setState(() => _passwordError = _validatePassword(v));
+                  }
+                },
                 decoration: InputDecoration(
                   hintText: 'Enter password',
                   hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
+                  errorText: _passwordError,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -164,6 +212,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: Color(0xFF4A55A2), width: 2),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.red, width: 1.5),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
                   ),
                 ),
               ),
@@ -235,7 +291,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                   label: const Text(
                     'Sign in with Google',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black87),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: Colors.grey.shade300),

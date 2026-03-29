@@ -139,7 +139,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: userAsync.when(
           loading: () => const Center(
@@ -160,14 +159,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         child: const Icon(Icons.arrow_back_ios,
                             color: Color(0xFF4A8AF5), size: 22),
                       ),
-                      const Expanded(
+                      Expanded(
                         child: Center(
                           child: Text(
                             'Edit Profile',
                             style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.black),
+                                color: Theme.of(context).colorScheme.onSurface),
                           ),
                         ),
                       ),
@@ -240,7 +239,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F7FA),
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -317,10 +316,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w600,
-          color: Colors.black87),
+          color: Theme.of(context).colorScheme.onSurface),
     );
   }
 
@@ -339,7 +338,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         filled: true,
-        fillColor: const Color(0xFFF5F7FA),
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none),

@@ -34,7 +34,6 @@ class MyProfileScreen extends ConsumerWidget {
     final displayRole = role ?? 'patient';
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -44,14 +43,14 @@ class MyProfileScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   const SizedBox(width: 40),
-                  const Expanded(
+                  Expanded(
                     child: Center(
                       child: Text(
                         'My Profile',
                         style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black),
+                            color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                   ),
@@ -119,10 +118,10 @@ class MyProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               displayName,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black),
+                  color: Theme.of(context).colorScheme.onSurface),
             ),
             const SizedBox(height: 4),
             Text(
@@ -136,7 +135,7 @@ class MyProfileScreen extends ConsumerWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                       icon: Icons.person_outline,
                       label: 'Edit Profile',
                       onTap: () {
@@ -148,7 +147,7 @@ class MyProfileScreen extends ConsumerWidget {
                       },
                     ),
                     if (displayRole == 'provider')
-                      _buildMenuItem(
+                      _buildMenuItem(context,
                         icon: Icons.article_outlined,
                         label: 'My Content',
                         onTap: () {
@@ -164,7 +163,7 @@ class MyProfileScreen extends ConsumerWidget {
                           }
                         },
                       ),
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                       icon: Icons.settings_outlined,
                       label: 'Settings',
                       onTap: () {
@@ -175,11 +174,11 @@ class MyProfileScreen extends ConsumerWidget {
                         );
                       },
                     ),
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                         icon: Icons.favorite_outline,
                         label: 'Favorite',
                         onTap: () {}),
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                       icon: Icons.privacy_tip_outlined,
                       label: 'Privacy Policy',
                       onTap: () {
@@ -191,7 +190,7 @@ class MyProfileScreen extends ConsumerWidget {
                         );
                       },
                     ),
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                       icon: Icons.help_outline,
                       label: 'Help',
                       onTap: () {
@@ -202,7 +201,7 @@ class MyProfileScreen extends ConsumerWidget {
                                     const HelpCenterScreen()));
                       },
                     ),
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                       icon: Icons.delete_outline,
                       label: 'Delete Account',
                       showArrow: false,
@@ -210,7 +209,7 @@ class MyProfileScreen extends ConsumerWidget {
                       onTap: () =>
                           _handleDeleteAccount(context, ref),
                     ),
-                    _buildMenuItem(
+                    _buildMenuItem(context,
                       icon: Icons.logout,
                       label: 'Logout',
                       showArrow: false,
@@ -308,7 +307,8 @@ class MyProfileScreen extends ConsumerWidget {
     }
   }
 
-  Widget _buildMenuItem({
+  Widget _buildMenuItem(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
@@ -335,7 +335,7 @@ class MyProfileScreen extends ConsumerWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color:
-                      isDestructive ? Colors.red : Colors.black87,
+                      isDestructive ? Colors.red : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
@@ -361,7 +361,6 @@ class _MyContentScreen extends ConsumerWidget {
     final postsAsync = ref.watch(postsByAuthorProvider(authorId));
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -442,7 +441,7 @@ class _MyContentCard extends ConsumerWidget {
       shadowColor: Colors.grey.withValues(alpha: 0.15),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       child: Padding(
       padding: const EdgeInsets.all(12),
@@ -471,10 +470,10 @@ class _MyContentCard extends ConsumerWidget {
                   post.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF2D3142),
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -653,7 +652,7 @@ class _HeaderNotificationButton extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F6FF),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(

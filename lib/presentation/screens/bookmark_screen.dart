@@ -54,7 +54,7 @@ class _BookmarkScreenState extends ConsumerState<BookmarkScreen>
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(30),
             ),
             child: TabBar(
@@ -64,7 +64,7 @@ class _BookmarkScreenState extends ConsumerState<BookmarkScreen>
                 borderRadius: BorderRadius.circular(30),
               ),
               labelColor: Colors.white,
-              unselectedLabelColor: Colors.grey.shade600,
+              unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
               labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
               dividerHeight: 0,

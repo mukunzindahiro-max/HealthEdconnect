@@ -42,12 +42,13 @@ class _ProviderHomeScreenState extends ConsumerState<ProviderHomeScreen> {
       ),
     ];
 
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: pages[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colorScheme.surface,
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withValues(alpha: 0.15),
@@ -125,10 +126,10 @@ class _ProviderDashboard extends StatelessWidget {
                     children: [
                       Text(
                         'Hello, Dr. ${name ?? 'Doctor'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: Colors.black,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       if (specialization != null)
@@ -260,7 +261,6 @@ class _PatientsTab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: Colors.black,
               ),
             ),
             const SizedBox(height: 8),
@@ -307,7 +307,6 @@ class _AppointmentsTab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: Colors.black,
               ),
             ),
             const SizedBox(height: 8),
@@ -356,7 +355,7 @@ class _HeaderNotificationButton extends ConsumerWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F6FF),
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(

@@ -6,7 +6,6 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
@@ -61,7 +60,6 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           height: 1.45,
-                          color: Color(0xFF666C7A),
                         ),
                       ),
                       SizedBox(height: 28),
@@ -116,9 +114,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       Text(
                         'Your data is stored securely using Google Firebase services, including Cloud Firestore for user profiles and content, and Firebase Storage for uploaded images and videos. We implement industry-standard security measures to protect your personal information from unauthorized access, alteration, or disclosure. Your personal health information is encrypted and never shared with third parties without your explicit consent.',
                         style: TextStyle(
-                          fontSize: 15,
-                          height: 1.45,
-                          color: Color(0xFF666C7A),
+          fontSize: 15,
+          height: 1.45,
                         ),
                       ),
                       SizedBox(height: 28),
@@ -127,9 +124,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       Text(
                         'HealthEdConnect integrates the following third-party services to deliver its functionality. Each service has its own privacy policy governing the use of your information:',
                         style: TextStyle(
-                          fontSize: 15,
-                          height: 1.45,
-                          color: Color(0xFF666C7A),
+          fontSize: 15,
+          height: 1.45,
                         ),
                       ),
                       SizedBox(height: 12),
@@ -196,9 +192,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       Text(
                         'If you have any questions or concerns about this Privacy Policy or our data practices, please contact us through the Help & Support section within the app.',
                         style: TextStyle(
-                          fontSize: 15,
-                          height: 1.45,
-                          color: Color(0xFF666C7A),
+          fontSize: 15,
+          height: 1.45,
                         ),
                       ),
                       SizedBox(height: 32),
@@ -251,8 +246,7 @@ class _NumberedPolicyItem extends StatelessWidget {
           child: Text(
             '$index.',
             style: const TextStyle(
-              fontSize: 16,
-              color: Color(0xFF666C7A),
+            fontSize: 16,
             ),
           ),
         ),
@@ -261,9 +255,8 @@ class _NumberedPolicyItem extends StatelessWidget {
           child: Text(
             text,
             style: const TextStyle(
-              fontSize: 15,
-              height: 1.45,
-              color: Color(0xFF666C7A),
+          fontSize: 15,
+          height: 1.45,
             ),
           ),
         ),

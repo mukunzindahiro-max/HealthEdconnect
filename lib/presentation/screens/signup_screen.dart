@@ -24,6 +24,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   String? _selectedSpecialization;
   bool _isLoading = false;
   bool _isGoogleLoading = false;
+  String? _nameError;
+  String? _emailError;
+  String? _passwordError;
+  String? _confirmPasswordError;
+  bool _submitted = false;
 
   final List<String> _specializations = [
     'General Practitioner',
@@ -57,24 +62,59 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     super.dispose();
   }
 
+  String? _validateName(String value) {
+    if (value.isEmpty) return 'Full name is required';
+    if (value.length < 2) return 'Name must be at least 2 characters';
+    return null;
+  }
+
+  String? _validateEmail(String value) {
+    if (value.isEmpty) return 'Email is required';
+    if (!value.contains('@') || !value.contains('.')) {
+      return 'Enter a valid email (must contain @ and .)';
+    }
+    return null;
+  }
+
+  String? _validatePassword(String value) {
+    if (value.isEmpty) return 'Password is required';
+    if (value.length < 6) return 'Must be at least 6 characters';
+    if (!value.contains(RegExp(r'[A-Z]'))) {
+      return 'Must contain a capital letter';
+    }
+    if (!value.contains(RegExp(r'[0-9]'))) {
+      return 'Must contain a number';
+    }
+    return null;
+  }
+
+  String? _validateConfirmPassword(String value) {
+    if (value.isEmpty) return 'Please confirm your password';
+    if (value != _passwordController.text) return 'Passwords do not match';
+    return null;
+  }
+
   Future<void> _handleSignUp() async {
+    setState(() => _submitted = true);
+
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     final confirmPassword = _confirmPasswordController.text;
 
-    if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showError('Please fill in all fields');
-      return;
-    }
+    final nameErr = _validateName(name);
+    final emailErr = _validateEmail(email);
+    final passErr = _validatePassword(password);
+    final confirmErr = _validateConfirmPassword(confirmPassword);
 
-    if (password != confirmPassword) {
-      _showError('Passwords do not match');
-      return;
-    }
+    setState(() {
+      _nameError = nameErr;
+      _emailError = emailErr;
+      _passwordError = passErr;
+      _confirmPasswordError = confirmErr;
+    });
 
-    if (password.length < 6) {
-      _showError('Password must be at least 6 characters');
+    if (nameErr != null || emailErr != null || passErr != null || confirmErr != null) {
       return;
     }
 
@@ -137,7 +177,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -159,18 +198,45 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               const Center(
                 child: Text(
                   'Create Account',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Colors.black),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(height: 28),
-              _buildTextField(controller: _nameController, hint: 'Full Name', inputType: TextInputType.name),
+              _buildTextField(
+                controller: _nameController,
+                hint: 'Full Name',
+                inputType: TextInputType.name,
+                errorText: _nameError,
+                onChanged: (v) {
+                  if (_submitted) setState(() => _nameError = _validateName(v.trim()));
+                },
+              ),
               const SizedBox(height: 18),
-              _buildTextField(controller: _emailController, hint: 'Enter E-mail', inputType: TextInputType.emailAddress),
+              _buildTextField(
+                controller: _emailController,
+                hint: 'Enter E-mail',
+                inputType: TextInputType.emailAddress,
+                errorText: _emailError,
+                onChanged: (v) {
+                  if (_submitted) setState(() => _emailError = _validateEmail(v.trim()));
+                },
+              ),
               const SizedBox(height: 18),
               _buildTextField(
                 controller: _passwordController,
                 hint: 'Enter password',
                 obscure: _obscurePassword,
+                errorText: _passwordError,
+                onChanged: (v) {
+                  if (_submitted) {
+                    setState(() {
+                      _passwordError = _validatePassword(v);
+                      if (_confirmPasswordController.text.isNotEmpty) {
+                        _confirmPasswordError = _validateConfirmPassword(_confirmPasswordController.text);
+                      }
+                    });
+                  }
+                },
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscurePassword ? Icons.visibility_off : Icons.visibility,
@@ -184,6 +250,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 controller: _confirmPasswordController,
                 hint: 'Confirm password',
                 obscure: _obscureConfirm,
+                errorText: _confirmPasswordError,
+                onChanged: (v) {
+                  if (_submitted) setState(() => _confirmPasswordError = _validateConfirmPassword(v));
+                },
                 suffixIcon: IconButton(
                   icon: Icon(
                     _obscureConfirm ? Icons.visibility_off : Icons.visibility,
@@ -195,7 +265,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               const SizedBox(height: 24),
               const Text(
                 'Sign up as:',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black87),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               Row(
@@ -302,7 +372,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           ),
                     label: const Text(
                       'Sign up with Google',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black87),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: Colors.grey.shade300),
@@ -346,15 +416,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     TextInputType inputType = TextInputType.text,
     bool obscure = false,
     Widget? suffixIcon,
+    String? errorText,
+    ValueChanged<String>? onChanged,
   }) {
     return TextField(
       controller: controller,
       keyboardType: inputType,
       obscureText: obscure,
+      onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 15),
         suffixIcon: suffixIcon,
+        errorText: errorText,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -367,6 +441,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: Color(0xFF4A55A2), width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 2),
         ),
       ),
     );
@@ -383,7 +465,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF4A55A2) : Colors.white,
+          color: selected ? const Color(0xFF4A55A2) : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFF4A55A2), width: selected ? 2 : 1),
         ),
