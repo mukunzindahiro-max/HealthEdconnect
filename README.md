@@ -11,6 +11,26 @@ HealthEdConnect mobile application connect patient and servicecareprovider on si
 
 ## all screens Screenshot
 
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 07 01" src="https://github.com/user-attachments/assets/d5319ad0-88ab-4682-abdc-75ee718ca57d" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 06 53" src="https://github.com/user-attachments/assets/48ecd30a-fba1-4ce1-b0d5-fb6efa0ca239" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 10 51" src="https://github.com/user-attachments/assets/d61cffb8-47bb-41bc-a557-aa5253e8729f" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 14 18" src="https://github.com/user-attachments/assets/9869930c-cfee-4751-af33-bbb15e2d8866" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 14 40" src="https://github.com/user-attachments/assets/9482e8b5-df84-4175-8c7a-3e206ff580ea" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 14 48" src="https://github.com/user-attachments/assets/bf189639-f724-426e-9d36-da5d20583cd2" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 16 41" src="https://github.com/user-attachments/assets/09e2f903-e465-4a22-89d8-36f2ab65c16d" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 16 50" src="https://github.com/user-attachments/assets/887bd55a-62e8-4608-9667-c59cf89eca88" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 17 41" src="https://github.com/user-attachments/assets/77c4fe34-5c2d-4767-ab72-f1fab910c763" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 17 49" src="https://github.com/user-attachments/assets/c932d086-5a21-4d7f-9ede-779202713a5d" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 18 22" src="https://github.com/user-attachments/assets/bd592858-24de-4427-ae83-7d2afe33719c" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 18 30" src="https://github.com/user-attachments/assets/d90285fa-d025-4fea-8726-d745845737d1" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 18 34" src="https://github.com/user-attachments/assets/c6039669-14a3-482b-a756-9c3bc81f4dcf" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 20 09" src="https://github.com/user-attachments/assets/818d2461-2456-4fb3-93ee-423a8b187b2b" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 21 19" src="https://github.com/user-attachments/assets/799f4a83-e2d0-4fbd-b020-00b26ff816ca" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 21 22" src="https://github.com/user-attachments/assets/704c14bc-4d3b-4a08-8229-235bf48af609" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 21 25" src="https://github.com/user-attachments/assets/c1455707-05f9-4a8b-b860-5ca251527203" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 21 35" src="https://github.com/user-attachments/assets/7f64766c-b422-402a-8930-40d5a0cd28e6" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 21 40" src="https://github.com/user-attachments/assets/41fdf89b-0d41-41a2-a052-00ff8166531c" />
+<img width="200" height="434" alt="Simulator Screenshot - iPhone 16e - 2026-03-29 at 13 21 44" src="https://github.com/user-attachments/assets/daaac8d0-4d4e-4ff5-a118-b96e77c1e460" />
 
 
 ## Setup Instructions
